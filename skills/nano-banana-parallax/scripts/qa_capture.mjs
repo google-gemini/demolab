@@ -15,7 +15,10 @@ import path from 'node:path';
 import process from 'node:process';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
-import { checkPixelContrast, parseNum } from './layer_pipeline.mjs';
+import { checkPixelContrast, isMainModule, parseNum } from './layer_pipeline.mjs';
+
+export const TEXT_BOX_SELECTOR =
+  'h1, h2, h3, h4, p, a, button, li, figcaption, address, .cover-title, .brand-mark, [data-qa-text]';
 
 const VIEWPORTS = [
   { name: '1610', width: 1440, height: 900, auditContrast: true },
@@ -23,7 +26,7 @@ const VIEWPORTS = [
   { name: 'mobile', width: 390, height: 844, auditContrast: false },
 ];
 
-function parseCli(argv) {
+export function parseCli(argv) {
   const { values } = parseArgs({
     args: argv,
     options: {
@@ -83,7 +86,7 @@ function parseCli(argv) {
   };
 }
 
-function buildUrl(baseUrl, params) {
+export function buildUrl(baseUrl, params) {
   const u = new URL(baseUrl);
   for (const [k, v] of Object.entries(params)) u.searchParams.set(k, String(v));
   return u.toString();
@@ -91,9 +94,9 @@ function buildUrl(baseUrl, params) {
 
 const fmtP = (p) => Number(p).toFixed(3).replace('.', '_');
 
-async function extractPageDiagnostics(page, { isCoverBeat, coverAllowBusyBg, collectBoxes }) {
+export async function extractPageDiagnostics(page, { isCoverBeat, coverAllowBusyBg, collectBoxes }) {
   return page.evaluate(
-    ({ isCoverArg, coverAllowArg, collectBoxesArg }) => {
+    ({ isCoverArg, coverAllowArg, collectBoxesArg, textBoxSelector }) => {
       const effectiveOpacity = (el) => {
         let cur = el, op = 1;
         while (cur && cur.nodeType === 1) {
@@ -152,11 +155,9 @@ async function extractPageDiagnostics(page, { isCoverBeat, coverAllowBusyBg, col
 
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const selector =
-        'h1, h2, h3, h4, p, a, button, li, figcaption, address, .cover-title, .brand-mark, [data-qa-text]';
       const boxes = [];
 
-      for (const el of document.querySelectorAll(selector)) {
+      for (const el of document.querySelectorAll(textBoxSelector)) {
         if (el.closest('dialog:not([open])')) continue;
         const text = (el.innerText || el.textContent || '').trim();
         if (!text) continue;
@@ -164,7 +165,7 @@ async function extractPageDiagnostics(page, { isCoverBeat, coverAllowBusyBg, col
           (n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim().length > 0
         );
         if (
-          el.querySelector('h1, h2, h3, p, button, a') &&
+          el.querySelector(textBoxSelector) &&
           !hasDirectText &&
           !el.hasAttribute('data-qa-text')
         ) {
@@ -202,11 +203,16 @@ async function extractPageDiagnostics(page, { isCoverBeat, coverAllowBusyBg, col
       }
       return { boxes, brokenImages };
     },
-    { isCoverArg: isCoverBeat, coverAllowArg: coverAllowBusyBg, collectBoxesArg: collectBoxes }
+    {
+      isCoverArg: isCoverBeat,
+      coverAllowArg: coverAllowBusyBg,
+      collectBoxesArg: collectBoxes,
+      textBoxSelector: TEXT_BOX_SELECTOR,
+    }
   );
 }
 
-async function captureFrame(context, summary, opts, {
+export async function captureFrame(context, summary, opts, {
   tag, viewportLabel, url, pNum, outBoxesJson = null, isCoverBeat = false, emulateReducedMotion = false,
 }) {
   const outPng = path.join(opts.outDir, `${tag}.png`);
@@ -250,6 +256,13 @@ async function captureFrame(context, summary, opts, {
       summary.allPassed = false;
     }
     return { outPng, boxes };
+  } catch (err) {
+    const msg = err?.message || String(err);
+    errors.push(msg);
+    console.error(`  [FAIL] ${tag}: ${msg}`);
+    summary.pageErrors.push({ tag, errors });
+    summary.allPassed = false;
+    return { outPng, boxes: null };
   } finally {
     await page.close();
   }
@@ -352,7 +365,9 @@ async function main() {
   if (!summary.allPassed) process.exit(1);
 }
 
-main().catch((err) => {
-  console.error(`QA runner error: ${err.message}`);
-  process.exit(1);
-});
+if (isMainModule(process.argv[1], import.meta.url)) {
+  main().catch((err) => {
+    console.error(`QA runner error: ${err.message}`);
+    process.exit(1);
+  });
+}
