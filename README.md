@@ -18,6 +18,7 @@ and building standout apps, web interfaces, and interactive demos.
 | [`deep-research`](skills/deep-research) | Conduct deep, multi-agent research on complex topics by spawning parallel subagents that independently search, verify primary sources, and synthesize cited reports. |
 | [`gemini-frontend-design`](skills/gemini-frontend-design) | Design and build polished websites and web apps tailored to the brief. Covers opening screen format, layout, color, typography, custom imagery, copy, and motion when creating or redesigning web interfaces. |
 | [`nano-banana-parallax`](skills/nano-banana-parallax) | Build scroll-driven 4K multi-plane 2.5D parallax storytelling websites using Gemini Nano Banana 3's native transparency, a Node.js + sharp RGBA pipeline, and Playwright pixel-contrast QA. |
+| [`reel-maker`](skills/reel-maker) | Turn a messy folder of photos and videos into a beat-synced, post-ready vertical social reel (`1080x1920`, `30 fps` CFR) and `3:4` cover image across 20 editing styles in 5 mood families, using a zero-pip-dependency Python + FFmpeg + ImageMagick engine. |
 
 ### Performance
 
@@ -35,6 +36,10 @@ and building standout apps, web interfaces, and interactive demos.
   consistency, unobstructed subjects, WCAG contrast, and automated Playwright
   QA. Focuses on photography-driven storytelling sites by default; if needed,
   ask your agent to build out extra pages like checkout flows.
+- **`reel-maker`**: Built and tested with Gemini Helium. Runs all media
+  processing locally with Python stdlib, FFmpeg, and ImageMagick 7 (zero pip
+  dependencies, no API key required), curating real footage per style, cutting
+  to the beat, and verifying platform safe zones and 360px mobile readability.
 
 ## Installation
 
@@ -48,6 +53,7 @@ preferred AI coding assistants and package managers:
 npx skills add google-gemini/demolab --skill deep-research
 npx skills add google-gemini/demolab --skill gemini-frontend-design
 npx skills add google-gemini/demolab --skill nano-banana-parallax
+npx skills add google-gemini/demolab --skill reel-maker
 
 # Interactively browse and install skills
 npx skills add google-gemini/demolab --list
@@ -60,6 +66,7 @@ npx skills add google-gemini/demolab --list
 npx ctx7 skills install /google-gemini/demolab deep-research
 npx ctx7 skills install /google-gemini/demolab gemini-frontend-design
 npx ctx7 skills install /google-gemini/demolab nano-banana-parallax
+npx ctx7 skills install /google-gemini/demolab reel-maker
 
 # Interactively browse and install skills
 npx ctx7 skills install /google-gemini/demolab

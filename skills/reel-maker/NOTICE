@@ -1,0 +1,35 @@
+Third-Party Font Notices
+
+The reel-maker skill references 43 open-source Google Font files across 24 families (installed locally on
+demand via `python3 scripts/reel_maker.py setup-fonts` from
+https://github.com/google/fonts). No font binaries are bundled in this skill by
+default; if you choose to distribute them together, retain their original
+licenses below.
+
+SIL Open Font License 1.1 (OFL-1.1):
+- Anton (ofl/anton)
+- Bangers (ofl/bangers)
+- Barlow Condensed (ofl/barlowcondensed)
+- Be Vietnam Pro (ofl/bevietnampro)
+- Bebas Neue (ofl/bebasneue)
+- Caveat Brush (ofl/caveatbrush)
+- Cormorant SC (ofl/cormorantsc)
+- Courier Prime (ofl/courierprime)
+- DM Mono (ofl/dmmono)
+- DM Serif Display (ofl/dmserifdisplay)
+- Archivo Black (ofl/archivoblack)
+- Instrument Serif (ofl/instrumentserif)
+- Jost (ofl/jost)
+- Lato (ofl/lato)
+- Libre Caslon Text (ofl/librecaslontext)
+- Nothing You Could Do (ofl/nothingyoucoulddo)
+- Pinyon Script (ofl/pinyonscript)
+- Playfair Display (ofl/playfairdisplay)
+- Poppins (ofl/poppins)
+- Prata (ofl/prata)
+- Share Tech Mono (ofl/sharetechmono)
+- Space Mono (ofl/spacemono)
+- VT323 (ofl/vt323)
+
+Apache License 2.0:
+- Special Elite (apache/specialelite)
