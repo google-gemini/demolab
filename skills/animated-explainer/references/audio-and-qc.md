@@ -1,118 +1,75 @@
-# Gemini Audio Pipeline and Script-Blind QC Reference
+# Gemini API CLI Audio Pipeline and Script-Blind QC Reference
 
-## 1. Verified Public Model Defaults
+## 1. Verified `gemini-api` CLI Commands and Model Defaults
 
-Always check live Gemini API docs before locking model IDs (for example
-`https://aistudio.google.com/docs/latest-model.md`,
-`https://aistudio.google.com/llms.txt`, the `gemini-api-dev` skill, or the
-Gemini Docs MCP server at `https://gemini-api-docs-mcp.dev`). Make model IDs
-overridable via environment variables or script flags.
+Use the official [Gemini API CLI (`gemini-api`)](https://aistudio.google.com/docs/cli)
+(`v0.8.0+`, companion skill `npx skills add google-gemini/gemini-skills --skill
+gemini-api-cli`) for all media generation, transcription, file upload, and
+blind QC calls. It defaults to `v1beta`, writes outputs straight to disk
+(printing only paths to `stdout`), and validates unfamiliar flags offline with
+`--dry-run -o json`.
 
-| Task | Default public model | Notes |
-| :--- | :--- | :--- |
-| **Narration (TTS)** | `gemini-3.8-flash-tts` | `v1beta` required. Use `gemini-3.8-flash-lite-tts` for faster/lower-cost drafts. |
-| **Word timestamps** | `gemini-transcribe-1` | `v1beta` required. Up to 8 hours; `verbatim` mode + `custom_vocabulary`. |
-| **Music underscore** | `lyria-4` | `v1beta` required, paid tier, `~45 s-5 min`, `48 kHz` stereo MP3 or WAV. |
-| **Generated visuals / cutouts** | `gemini-nano-banana-3` | `v1beta` required for native alpha transparency, segmentation, and layer decomposition. |
-| **Audio audit and blind video QC** | `gemini-helium` | Fast default multimodal. Use `gemini-4-neon` or `gemini-4-carbon` for deeper fact-checking. |
+Always check live models before locking overrides (`gemini-api models` for the
+offline catalog, `gemini-api models list` for the live API, or
+`https://aistudio.google.com/docs/latest-model.md`). If running an older CLI
+version than `v0.8.0`, pass `-m <model>` explicitly.
 
-> **Pin `v1beta` for media endpoints:** Recent Google GenAI SDKs
-> (`google-genai >= 3.0.0` and `@google/genai >= 3.0.0`) default to `v1`.
-> Omitting `v1beta` returns `404` or `400` on TTS, Lyria, transcription, and
-> transparent image generation.
+| Task | CLI command | Default public model (`v0.8.0+`) | Notes |
+| :--- | :--- | :--- | :--- |
+| **Narration (TTS)** | `gemini-api tts` | `gemini-3.8-flash-tts` | Writes `24 kHz` mono WAV. Use `-m gemini-3.8-flash-lite-tts` for faster drafts. |
+| **Word timestamps** | `gemini-api transcribe` | `gemini-transcribe-1` | Supports `--format json`, `text`, `md`, `srt` (up to `8 h` audio). |
+| **Music underscore** | `gemini-api music` | `lyria-4` | Paid tier, `~45 s-5 min`, `48 kHz` stereo MP3 (or WAV via `--body`). |
+| **Generated visuals** | `gemini-api image` | `gemini-nano-banana-3` | Native `--background transparent` RGBA PNGs, segmentation, layer splits. |
+| **Audio audit & blind QC** | `gemini-api analyze` | `gemini-4-neon` | Pass `-m gemini-helium` for fast/free-tier audits or `gemini-4-carbon` for deep checks. |
 
-## 2. Credentials Loading
+## 2. Authentication and Dry-Run Preflight
 
-Check already-exported environment variables first, then fall back to a local
-`.env.local` or `.env` file without overriding existing values or printing keys:
+`gemini-api` reads `GEMINI_API_KEY` (not `GOOGLE_API_KEY`) or credentials saved
+in your OS keychain via `gemini-api configure` (on headless Linux, pass
+`--no-keyring` or `GEMINI_NO_KEYRING=true` to use
+`~/.config/gemini-api/config.yaml`):
 
-```python
-import os
-from pathlib import Path
-from dotenv import load_dotenv
+```bash
+# Confirm active credential source without printing the key
+gemini-api whoami
 
-ROOT = Path(__file__).resolve().parent.parent.parent
-for env_name in (".env.local", ".env"):
-    env_path = ROOT / env_name
-    if env_path.is_file():
-        load_dotenv(env_path, override=False)
-        break
-
-if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
-    raise RuntimeError("Set GEMINI_API_KEY (or GOOGLE_API_KEY) in the environment or .env.local/.env")
+# Preview any unfamiliar command offline before spending tokens
+gemini-api tts "Test line." -v Charon --dry-run -o json
 ```
 
-## 3. Single-Take Gemini TTS (`gemini-3.8-flash-tts`)
+Keep inline `-i` media inputs under `~14 MB` (`20 MB` base64 cap). Upload
+larger or reused files (such as rendered MP4s) once with
+`gemini-api files upload <path> --wait` and pass the returned `files/<id>` URI.
 
-Gemini 3.8 TTS treats input text strictly as a **verbatim transcript** — inline
-instructions like `"Say warmly:"` or `"Host:"` may be spoken aloud. Put
-sustained tone/pace in `speech_metadata.style` and keep only momentary vocal
-events inline in angle brackets (such as `<short pause>`, `<laugh>`, `<sigh>`,
-or `<breath>`). Unary requests return a complete RIFF WAV (`24 kHz`, mono,
-16-bit PCM) by default.
+## 3. Single-Take Gemini TTS (`gemini-api tts`)
 
-### Single-speaker (pass the entire script in one call)
+`gemini-3.8-flash-tts` treats input text strictly as a **verbatim transcript**
+— inline directions like `"Say warmly:"` or `"Host:"` may be spoken aloud. Put
+sustained emotion or pace in `--style`, choose the speaker persona with `-v`
+(or browse prebuilt voices with `gemini-api voices list --type '["prebuilt"]'`),
+and keep only momentary vocal events inline in angle brackets (`<short pause>`,
+`<long pause>`, `<laugh>`, `<sigh>`, `<breath>`).
 
-```python
-import base64
-from google import genai
+### Single-speaker (pass the entire script file in one call)
 
-client = genai.Client(http_options={"api_version": "v1beta"})
-
-interaction = client.interactions.create(
-    model="gemini-3.8-flash-tts",
-    input=[{
-        "type": "user_input",
-        "content": [{
-            "type": "text",
-            "text": narration_text,
-            "annotations": [{
-                "type": "speech_metadata",
-                "style": style_prompt,
-            }],
-        }],
-    }],
-    response_format={"type": "audio"},
-    generation_config={"speech_config": [{"voice": "Charon"}]},
-)
-
-with open("audio/narration_raw.wav", "wb") as f:
-    f.write(base64.b64decode(interaction.output_audio.data))
+```bash
+gemini-api tts \
+  -f story/narration.txt \
+  -v Charon \
+  --style "warm, curious, crisp editorial documentary cadence" \
+  --out audio/narration_raw.wav
 ```
 
-### Multi-speaker dialogue (when prompted)
+### Two-speaker dialogue (when prompted)
 
-Note that `speech_config` is a list for single-speaker and an object with
-`"speakers"` for multi-speaker, and every turn must include `speaker`:
+Start each turn in `story/dialogue.txt` with a case-sensitive `Speaker:` or
+`Speaker [style]:` header and pair two prebuilt voices with `--multi-speaker`:
 
-```python
-interaction = client.interactions.create(
-    model="gemini-3.8-flash-tts",
-    input=[{
-        "type": "user_input",
-        "content": [
-            {
-                "type": "text",
-                "text": "How does a compass still work in the dark?",
-                "annotations": [{"type": "speech_metadata", "speaker": "Host", "style": "curious and crisp"}],
-            },
-            {
-                "type": "text",
-                "text": "Because Earth itself behaves like a giant magnet.",
-                "annotations": [{"type": "speech_metadata", "speaker": "Guide", "style": "warm and clear"}],
-            },
-        ],
-    }],
-    response_format={"type": "audio"},
-    generation_config={
-        "speech_config": {
-            "speakers": [
-                {"speaker": "Host", "voice": "Puck"},
-                {"speaker": "Guide", "voice": "Kore"},
-            ]
-        }
-    },
-)
+```bash
+gemini-api tts \
+  -f story/dialogue.txt \
+  --multi-speaker "Host=Puck,Guide=Kore" \
+  --out audio/narration_raw.wav
 ```
 
 Resample `audio/narration_raw.wav` to `48 kHz` mono 24-bit PCM (`soxr`),
@@ -120,51 +77,33 @@ normalize speech to `~ -16.0 LUFS` (e.g., with `pyloudnorm`), and gently gate
 audible inhales inside long inter-beat pauses (`< -60 dBFS`) to write
 `audio/narration.wav`.
 
-**Pre-render TTS pronunciation audit (mandatory before rendering):** Transcribe
-a compact `64-96 kbps` MP3 copy of `audio/narration.wav` (do not attach the raw
-WAV inline into agent context) and diff it against `NARRATION_TEXT` for garbled
-phrases, mispronunciations, skipped words, or echoed `speech_metadata` text.
-Re-run TTS (or run a quick phonetic spot-check on any suspicious proper noun)
-before exporting `render/sfx_cues.json` or rendering video.
+**Pre-render TTS pronunciation audit (mandatory before rendering):** Run a
+plain-text transcription check on `audio/narration.wav` (do not attach raw WAV
+or MP3 files inline into agent context) and diff it against
+`story/narration.txt` for garbled phrases, mispronunciations, skipped words, or
+echoed style text before exporting `render/sfx_cues.json` or rendering video:
 
-## 4. Word-Level Alignment (`gemini-transcribe-1`)
-
-Use `verbatim` mode with `timestamp_granularities: ["word"]` (do **not**
-combine `"smart"` mode with `timestamp_granularities`). Pass tricky proper
-nouns, acronyms, and domain terms in `custom_vocabulary` (up to 1,000 terms):
-
-```python
-import json
-from google import genai
-
-client = genai.Client(http_options={"api_version": "v1beta"})
-audio_file = client.files.upload(file="audio/narration.wav")
-
-response = client.interactions.create(
-    model="gemini-transcribe-1",
-    input=[{"type": "audio", "uri": audio_file.uri, "mime_type": audio_file.mime_type}],
-    generation_config={
-        "transcription_config": {
-            "custom_vocabulary": custom_terms,  # optional list of strings
-            "mode": {"type": "verbatim", "timestamp_granularities": ["word"]},
-        }
-    },
-)
-
-words = []
-for step in getattr(response, "steps", None) or []:
-    for item in getattr(step, "content", None) or []:
-        for ann in getattr(item, "annotations", None) or []:
-            if getattr(ann, "type", None) == "word_info":
-                words.append({
-                    "word": ann.text,
-                    "start": float(str(ann.start_offset).rstrip("s")),
-                    "end": float(str(ann.end_offset).rstrip("s")),
-                })
-
-with open("audio/word_timings.json", "w", encoding="utf-8") as f:
-    json.dump(words, f, indent=2)
+```bash
+gemini-api transcribe \
+  -i audio/narration.wav \
+  --format text --no-speakers --no-timestamps \
+  --out audio/narration_check.txt
 ```
+
+## 4. Word-Level Alignment (`gemini-api transcribe`)
+
+Generate word-level timestamped JSON directly with `gemini-api transcribe`
+(`gemini-transcribe-1` default; pass `--no-speakers` for single-speaker
+narration):
+
+```bash
+gemini-api transcribe \
+  -i audio/narration.wav \
+  --format json --no-speakers \
+  --out audio/word_timings.json
+```
+
+*(If `audio/narration.wav` exceeds `14 MB`, upload it first with `AUDIO_URI=$(gemini-api files upload audio/narration.wav --wait)` and pass `-i "$AUDIO_URI"`. If rare domain terms need `custom_vocabulary` biasing, escalate to `gemini-api generate` with `--body` or the public `google-genai` SDK on `v1beta`.)*
 
 Spot-check trigger words, numbers, and inter-beat pauses against the waveform
 (optionally cross-checking with a local aligner such as `faster-whisper` only
@@ -174,56 +113,46 @@ raw timestamps can drift cumulatively over `~50 s+` clips; detect actual speech
 islands from a `10-20 ms` short-time RMS energy envelope in Python and snap
 phrase/word boundaries piecewise inside each island before locking animations.
 
-## 5. Lyria Instrumental Underscore and Vocal Purity Audit
+## 5. Lyria Instrumental Underscore (`gemini-api music`) and Vocal Purity Audit
 
 | Model | Best for | Duration | Output |
 | :--- | :--- | :--- | :--- |
-| `lyria-4` | Full tracks, audio references, stem/multi-turn edits (paid tier) | `~45 s-5 min` | `48 kHz` stereo MP3 or WAV |
+| `lyria-4` *(default)* | Full tracks, audio references, stem/multi-turn edits (paid tier) | `~45 s-5 min` | `48 kHz` stereo MP3 or WAV |
 | `lyria-3.5` | Full tracks from text or image prompts | Up to `~3 min` | `44.1 kHz` stereo MP3 or WAV |
 | `lyria-3-clip-preview` | Short `15-30 s` explainers or loops | `30 s` | `44.1 kHz` stereo MP3 |
 
 Always specify `"purely instrumental, no vocals, no singing, no humming, no
-chanting"` in the prompt, guide the target duration (e.g., `"60-second
-instrumental"`), and set a generous `300_000 ms` timeout. Request uncompressed
-`48 kHz` stereo 16-bit PCM WAV with `response_format={"type": "audio",
-"mime_type": "audio/wav"}` (or resample MP3 output via `ffmpeg -af
+chanting"` in `audio/music_prompt.txt` and guide the target duration (e.g.,
+`"60-second instrumental"`). Request uncompressed `48 kHz` stereo 16-bit PCM
+WAV via `--body` (or resample default MP3 output via `ffmpeg -af
 "aresample=48000:resampler=soxr:precision=28" -ac 2 -c:a pcm_s24le`):
 
-```python
-import base64
-from google import genai
-from google.genai import types
-
-client = genai.Client(http_options=types.HttpOptions(api_version="v1beta", timeout=300_000))
-
-interaction = client.interactions.create(
-    model="lyria-4",
-    input=instrumental_prompt,
-    response_format={"type": "audio", "mime_type": "audio/wav"},
-)
-
-with open("audio/music.wav", "wb") as f:
-    f.write(base64.b64decode(interaction.output_audio.data))
+```bash
+gemini-api music \
+  -f audio/music_prompt.txt \
+  --body '{"response_format":{"type":"audio","mime_type":"audio/wav"}}' \
+  --out audio/music_raw.wav
 ```
 
 *(Note: `lyria-realtime-exp` was shut down; use the models above. For clips
-shorter than `45 s`, use `lyria-3-clip-preview` or trim cleanly to a musical
-phrase/ending button. For `lyria-4`, you can also refine sections or remove a
-stray stem across turns via `previous_interaction_id`.)*
+shorter than `45 s`, pass `-m lyria-3-clip-preview` or trim cleanly to a
+musical phrase/ending button. For `lyria-4`, you can refine sections or remove
+a stray stem across turns with `--previous-interaction-id` using the
+`response_id` printed by `-o json`.)*
 
-**Mandatory vocal purity audit:** Inspect `interaction.output_text` (song plan)
-and send a compact `64-96 kbps` MP3 copy of `audio/music.wav` (not a huge raw
-WAV) to Gemini audio understanding (`gemini-helium`) to confirm:
+**Mandatory vocal purity audit:** Encode a compact `64-96 kbps` MP3 copy
+(`audio/music_audit.mp3`) and audit it with `gemini-api analyze`:
 
-1.  Zero accidental vocals, humming, chanting, or lyrics.
-2.  Estimated BPM and rhythmic feel matching the edit.
-3.  Main instruments and a clean arc / natural ending cadence.
-4.  No harsh resonances, abrupt gaps, or frequencies masking speech.
+```bash
+ffmpeg -y -i audio/music.wav -b:a 80k audio/music_audit.mp3
+gemini-api analyze -m gemini-helium -i audio/music_audit.mp3 \
+  "Confirm whether there are any vocals, humming, chanting, or lyrics; estimate BPM, main instruments, ending cadence, and any harsh resonances or awkward gaps."
+```
 
-Inspect the track's `1 s` RMS energy profile before mixing so you can choose a
-start offset that lands its natural resolving chord in the closing hold (and
-apply smooth macro-section trims if a later chorus jumps several dB above the
-opening).
+Inspect the track's `1 s` RMS energy profile in Python before mixing so you can
+choose a start offset that lands its natural resolving chord in the closing
+hold (and apply smooth macro-section trims if a later chorus jumps several dB
+above the opening).
 
 ## 6. Style-Matched Micro-SFX and Master Mix
 
@@ -261,39 +190,28 @@ to the visual direction:
     Verify the final encoded MP4:
 
 ```bash
-ffmpeg -i output/<slug>.mp4 -af ebur128=peak=true -f null -
+ffmpeg -i "output/${SLUG}.mp4" -af ebur128=peak=true -f null -
 ```
 
-## 7. Script-Blind Gemini Multimodal QC
+## 7. Script-Blind Gemini Multimodal QC (`gemini-api files upload` + `analyze`)
 
-Upload **only** the rendered MP4 via `client.files.upload`, poll until `ACTIVE`
-(failing fast on `FAILED`), and never attach `script.md`, `research.md`, or
-`SOURCES.md`:
+Upload **only** the rendered MP4 via `gemini-api files upload --wait`, then run
+`gemini-api analyze` with the blind QC prompt saved in `qc/blind_qc_prompt.txt`
+— never attach `script.md`, `research.md`, or `SOURCES.md`:
 
-```python
-import time
-from google import genai
-
-client = genai.Client()
-video_file = client.files.upload(file="output/video.mp4")
-
-while not video_file.state or video_file.state.name == "PROCESSING":
-    time.sleep(5)
-    video_file = client.files.get(name=video_file.name)
-if video_file.state.name != "ACTIVE":
-    raise RuntimeError(f"Video upload failed: {video_file.state.name}")
-
-interaction = client.interactions.create(
-    model="gemini-helium",  # or gemini-4-neon / gemini-4-carbon for deeper fact-checks
-    input=[
-        {"type": "video", "uri": video_file.uri, "mime_type": video_file.mime_type},
-        {"type": "text", "text": blind_qc_prompt},
-    ],
-)
-print(interaction.output_text)
+```bash
+FILE_URI=$(gemini-api files upload "output/${SLUG}.mp4" --wait)
+gemini-api analyze \
+  -m gemini-helium \
+  -i "$FILE_URI" \
+  "$(cat qc/blind_qc_prompt.txt)" > qc/blind_gemini_output.md
 ```
 
-### Blind QC prompt template (request 6 structured sections)
+*(Pass `-m gemini-4-neon` or `-m gemini-4-carbon` for deeper fact-checking when
+needed, and delete the uploaded file afterward with `gemini-api files delete
+"$FILE_URI"` if desired.)*
+
+### Blind QC prompt template (`qc/blind_qc_prompt.txt` — 6 structured sections)
 
 1.  **Verbatim Spoken Transcript and Audio QC:** Word-for-word transcript with
     timestamps (or note if music-only). Flag mispronunciations, timbre shifts,

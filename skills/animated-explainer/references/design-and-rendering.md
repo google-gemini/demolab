@@ -91,48 +91,38 @@ overlays):
 
 ## 4. Generating, Segmenting, and Mapping Visual Assets
 
-### Native RGBA assets with Gemini Nano Banana 3 (`v1beta`)
+### Native RGBA assets with `gemini-api image` (`gemini-nano-banana-3`)
 
-Use `gemini-nano-banana-3` with `response_format.background = "transparent"`
-for isolated cutouts and props (omit `mime_type` or set `"image/png"`), or
-`"opaque"` for full-bleed plates and backdrops:
+Use `gemini-api image` (`gemini-nano-banana-3` default on `v0.8.0+`, `v1beta`
+enabled automatically) to write images straight to disk without SDK or base64
+boilerplate. Pass `--background transparent` for isolated cutouts and props, or
+`--background opaque` for full-bleed plates and backdrops:
 
-```python
-import base64
-from google import genai
+```bash
+# 1. Generate a style-anchor opaque 16:9 backdrop
+HERO=$(gemini-api image \
+  "Full-frame 16:9 warm rag-paper editorial gouache backdrop with calm uncluttered upper space, no text, no borders." \
+  --background opaque --aspect-ratio 16:9 --image-size 2K \
+  --output-mime-type image/jpeg --out assets/raw/backdrop.jpg)
 
-client = genai.Client(http_options={"api_version": "v1beta"})
-
-interaction = client.interactions.create(
-    model="gemini-nano-banana-3",
-    input=(
-        "A minimalist isometric brass compass illustrated with flat editorial "
-        "gouache shading, warm lighting from top left, crisp silhouette edges, "
-        "zero white outline, zero outer glow, zero drop shadow, and no text."
-    ),
-    response_format={
-        "type": "image",
-        "background": "transparent",
-        "mime_type": "image/png",
-        "aspect_ratio": "1:1",
-        "image_size": "2K",
-    },
-)
-
-with open("assets/raw/compass.png", "wb") as f:
-    f.write(base64.b64decode(interaction.output_image.data))
+# 2. Generate a style-anchored transparent RGBA cutout prop
+gemini-api image \
+  "Matching the exact brush texture, palette, and top-left lighting of the reference image: a minimalist isometric brass compass, crisp silhouette edges, zero white outline, zero outer glow, zero drop shadow, and no text." \
+  -i "$HERO" --background transparent --aspect-ratio 1:1 --image-size 2K \
+  --output-mime-type image/png --out assets/raw/compass.png
 ```
 
 -   **Style consistency:** Generate one hero plate first, inspect it, and pass
-    it as a style reference (`{"type": "image", "mime_type": "image/png",
-    "data": ref_b64}`) in follow-up calls so line weight, brushwork, and
-    lighting stay cohesive.
--   **Segmenting or decomposing existing images:** `gemini-nano-banana-3` on
-    `v1beta` also supports **object segmentation** (extract a named subject
-    from a photo/scan onto a transparent RGBA PNG) and **layer decomposition**
-    (split a scene into `3-6` full-canvas PNG layers — leave
-    `response_format.background` unset or `"auto"` for layer decomposition so
-    the base background layer stays opaque). See
+    it via `-i "$HERO"` in follow-up calls so line weight, brushwork, and
+    lighting stay cohesive (or pass `--previous-interaction-id` for direct
+    iterative edits).
+-   **Segmenting or decomposing existing images:** `gemini-api image` also
+    supports **object segmentation** (`-i assets/raw/scene.jpg --background
+    transparent --output-mime-type image/png --out assets/raw/subject.png`) and
+    **layer decomposition** (split a scene into `3-6` full-canvas PNG layers —
+    omit `--background`, pass `--output-mime-type image/png --thinking-level
+    high`, and iterate returned paths with `--jq '(.paths // [.path])[]'`).
+    Verify flags anytime with `gemini-api image --help` or `--dry-run`, and see
     `https://aistudio.google.com/docs/image-generation.md`.
 
 ### `assets/manifest.json` minimal schema
@@ -247,6 +237,7 @@ below. Replace `30` with the chosen `fps` and omit `-i audio/master_mix.wav` /
 `-map 1:a:0 -c:a ...` only if the user asked for a silent video:
 
 ```bash
+# Set DURATION (seconds) and SLUG before running
 ffmpeg -y \
   -f image2pipe -vcodec png -framerate 30 -i - \
   -i audio/master_mix.wav \
@@ -254,10 +245,9 @@ ffmpeg -y \
   -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -r 30 \
   -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
   -bsf:v h264_metadata=video_full_range_flag=0:colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1 \
-  -map 0:v:0 -map 1:a:0 -c:a aac -b:a 192k -ar 48000 -ac 2 -t <duration> \
-  -movflags +faststart+write_colr output/<slug>.tmp.mp4 && \
-mv -f output/<slug>.tmp.mp4 output/<slug>.mp4
+  -map 0:v:0 -map 1:a:0 -c:a aac -b:a 192k -ar 48000 -ac 2 -t "$DURATION" \
+  -movflags +faststart+write_colr "output/${SLUG}.tmp.mp4" && \
+mv -f "output/${SLUG}.tmp.mp4" "output/${SLUG}.mp4"
 ```
 
-*Tip:* Always extract QC frames as `.png` (`ffmpeg -ss <t> -i out.mp4
--frames:v 1 frame.png`) so default `mjpeg` does not fail on TV-range `yuv420p`.
+*Tip:* Always extract QC frames as `.png` (`ffmpeg -ss "$T" -i "output/${SLUG}.mp4" -frames:v 1 frame.png`) so default `mjpeg` does not fail on TV-range `yuv420p`.

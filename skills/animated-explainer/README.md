@@ -50,15 +50,16 @@ ready-to-use prompts (blueprint schematic, clean vector motion graphics, and
     `9:16` vertical (`1080x1920`), `1:1` square (`1080x1080`), and `4:5`
     portrait (`1080x1350`); `30 fps` or `60 fps`; `15 s` teasers up to `3 min`
     deep dives.
--   **Audio pipeline:** Single-take narration (`gemini-3.8-flash-tts`),
-    word-level alignment (`gemini-transcribe-1`), vocal-audited instrumental
-    underscore (`lyria-4` / `lyria-3.5` / `lyria-3-clip-preview`), style-matched
-    local `numpy`/`scipy` micro-SFX, and `-16.0 LUFS` / `<= -1.0 dBTP` master
-    mixing.
--   **Quality assurance:** Fresh script-blind Gemini multimodal video audit on
-    the rendered MP4, settled-frame `.png` pixel verification, `ffprobe`
-    broadcast VUI checks (`yuv420p`, `bt709`/`tv`, `+faststart`), and
-    `ebur128` loudness verification.
+-   **Audio pipeline:** Single-take narration (`gemini-api tts` with
+    `gemini-3.8-flash-tts`), word-level alignment (`gemini-api transcribe` with
+    `gemini-transcribe-1`), vocal-audited instrumental underscore
+    (`gemini-api music` with `lyria-4` / `lyria-3.5` / `lyria-3-clip-preview`),
+    style-matched local `numpy`/`scipy` micro-SFX, and `-16.0 LUFS` /
+    `<= -1.0 dBTP` master mixing.
+-   **Quality assurance:** Fresh script-blind Gemini multimodal video audit via
+    `gemini-api files upload --wait` + `gemini-api analyze`, settled-frame
+    `.png` pixel verification, `ffprobe` broadcast VUI checks (`yuv420p`,
+    `bt709`/`tv`, `+faststart`), and `ebur128` loudness verification.
 
 ### Where It Shines
 
@@ -91,25 +92,63 @@ npx ctx7 skills install /google-gemini/demolab animated-explainer
 -   **Cursor:** `/add-plugin google-gemini/demolab`
 -   **OpenAI Codex:** `codex plugin marketplace add https://github.com/google-gemini/demolab` then `codex plugin add demolab@demolab`
 
-## Prerequisites & Setup
+## Gemini API CLI Setup
 
-Ensure these local tools are installed on your machine:
+This skill uses the official
+[Gemini API CLI (`gemini-api`)](https://aistudio.google.com/docs/cli)
+(`v0.8.0+`, [GitHub](https://github.com/google-gemini/gemini-api-cli)) for
+every Gemini media, transcription, file upload, and blind video QC call — no
+Python/Node Gemini SDK boilerplate or manual base64 decoding required. It
+defaults to `v1beta`, writes generated files directly to disk (printing only
+the output path to `stdout` so binary bytes stay out of agent context), and
+supports `--dry-run` for offline flag validation.
 
--   `python3` with `uv` (or `python3 -m venv`)
--   `node` and `npm`
--   `ffmpeg` and `ffprobe`
--   Local Google Chrome or Chromium (for headless deterministic frame capture)
+### 1. Install `gemini-api`
 
-Set your public Gemini API key as an environment variable (or in a local
-`.env.local` / `.env` file kept out of version control):
+```sh
+# macOS / Linux (set GEMINI_VERSION=v0.8.0 to pin a specific release)
+curl -fsSL https://raw.githubusercontent.com/google-gemini/gemini-api-cli/main/scripts/install.sh | bash
+```
+
+*(Windows PowerShell: `iwr -useb https://raw.githubusercontent.com/google-gemini/gemini-api-cli/main/scripts/install.ps1 | iex` — or install via `go install github.com/google-gemini/gemini-api-cli/cmd/gemini-api@latest` or prebuilt archives on [GitHub Releases](https://github.com/google-gemini/gemini-api-cli/releases).)*
+
+### 2. Configure authentication
+
+Create an API key in [Google AI Studio](https://aistudio.google.com/apikey) and
+set `GEMINI_API_KEY` (note: `gemini-api` reads `GEMINI_API_KEY`, **not**
+`GOOGLE_API_KEY`), or store it in your OS keychain with `gemini-api configure`:
 
 ```sh
 export GEMINI_API_KEY="your-api-key"
+# Or save to your OS keychain without keeping the key in shell history:
+# gemini-api configure
+
+# Verify your active credential source
+gemini-api whoami
 ```
 
-All media steps use official public Gemini APIs (`gemini-nano-banana-3`,
-`gemini-3.8-flash-tts`, `gemini-transcribe-1`, `lyria-4`, and `gemini-helium`
-via `google-genai` / `@google/genai`).
+### 3. Install the companion `gemini-api-cli` skill (recommended)
+
+```sh
+npx skills add google-gemini/gemini-skills --skill gemini-api-cli
+```
+
+Installing `gemini-api-cli` alongside `animated-explainer` teaches your coding
+agent exact `gemini-api` flags, `--dry-run` checks, and structured `--jq`
+chaining.
+
+## Local Tool Prerequisites
+
+In addition to `gemini-api`, ensure these local tools are installed:
+
+-   `python3` with `uv` (or `python3 -m venv`) — used strictly for local image
+    cropping (`pillow`) and local audio DSP/micro-SFX/mixing (`numpy`, `scipy`,
+    `pyloudnorm`, `soundfile`)
+-   `node` and `npm` — local static server, offline `@fontsource/*` fonts, and
+    `puppeteer-core`
+-   `ffmpeg` and `ffprobe` — broadcast H.264/AAC encoding, PNG frame
+    extraction, and `ebur128` loudness checks
+-   Local Google Chrome or Chromium — deterministic headless frame capture
 
 ## Quick Example Prompts
 
@@ -140,8 +179,8 @@ skills/animated-explainer/
 │   ├── knife-cuts-storyboard.jpg        # 6-beat storyboard (kitchen science)
 │   └── snowflake-science-storyboard.jpg # 6-beat storyboard (illustrated storybook gouache)
 └── references/
-    ├── design-and-rendering.md          # Visual directions, RGBA cutouts, SVG math, Chrome + ffmpeg
-    ├── audio-and-qc.md                  # Verified v1beta Gemini audio APIs, mix gains, blind QC
+    ├── design-and-rendering.md          # Visual directions, gemini-api image cutouts, SVG math, Chrome + ffmpeg
+    ├── audio-and-qc.md                  # Verified gemini-api CLI audio & QC commands, mix gains, blind QC prompt
     ├── roles-and-workflow.md            # 5-role ownership matrix, parallel handoffs, starter briefs
     └── prompt-recipes.md                # Style anchors, generic prompt gallery, modality templates, troubleshooting
 ```

@@ -23,12 +23,14 @@ and building standout apps, web interfaces, and interactive demos.
 
 ### Performance
 
-- **`animated-explainer`**: Pairs a deterministic headless-Chromium
-  HTML/SVG/Canvas stage with single-take Gemini TTS narration, word-level
-  alignment, vocal-audited Lyria instrumental underscore, procedural micro-SFX,
-  and a fresh script-blind multimodal video QC pass. Performs best on
-  generalized conceptual, science, craft, history, and story-driven topics with
-  clear visual metaphors (more naturally than dense, stat-heavy launch blogs).
+- **`animated-explainer`**: Uses the
+  [`gemini-api` CLI](https://aistudio.google.com/docs/cli) (no Gemini SDK
+  boilerplate) alongside a deterministic headless-Chromium HTML/SVG/Canvas
+  stage for visuals, single-take Gemini TTS narration, word-level alignment,
+  vocal-audited Lyria instrumental underscore, procedural micro-SFX, and a
+  fresh script-blind multimodal video QC pass. Performs best on generalized
+  conceptual, science, craft, history, and story-driven topics with clear
+  visual metaphors (more naturally than dense, stat-heavy launch blogs).
 - **`deep-research`**: Orchestrates parallel subagents to investigate complex
   topics, verify primary sources, and synthesize cited reports. Tested across
   hundreds of blind evaluations with Gemini 4 models, judges preferred the

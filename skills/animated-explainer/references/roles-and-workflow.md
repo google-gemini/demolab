@@ -24,11 +24,11 @@ selected model unchanged unless the user explicitly asks for a specific model.
 
 | Role | When invoked | Owns exclusively | Must not edit | Primary deliverable |
 | :--- | :--- | :--- | :--- | :--- |
-| `writer` | Startup | `story/` | `assets/`, `audio/`, `render/`, `output/`, `qc/`, `SOURCES.md` | `research.md` (if needed), `design_system.md`, `script.md` (`NARRATION_TEXT`, storyboard, `ASSET_WISHLIST`) |
-| `visuals` | Startup | `assets/`, `SOURCES.md` (if used) | `story/`, `audio/`, `render/`, `output/`, `qc/` | Processed/generated/sourced assets, QA previews, `assets/manifest.json`, optional HTTP-200-verified `SOURCES.md` |
-| `sound` | Startup | `audio/` | `story/`, `assets/`, `render/`, `output/`, `qc/`, `SOURCES.md` | Live-verified model IDs, `narration.wav`, `word_timings.json`, `music.wav`, `sfx/*.wav`, `master_mix.wav` |
+| `writer` | Startup | `story/` | `assets/`, `audio/`, `render/`, `output/`, `qc/`, `SOURCES.md` | `research.md` (if needed), `design_system.md`, `script.md`, clean `narration.txt` |
+| `visuals` | Startup | `assets/`, `SOURCES.md` (if used) | `story/`, `audio/`, `render/`, `output/`, `qc/` | Processed/generated/sourced assets (`gemini-api image`), QA previews, `assets/manifest.json`, optional HTTP-200-verified `SOURCES.md` |
+| `sound` | Startup | `audio/` | `story/`, `assets/`, `render/`, `output/`, `qc/`, `SOURCES.md` | Live-verified model IDs (`gemini-api models list`), `narration.wav`, `word_timings.json`, `music.wav`, `sfx/*.wav`, `master_mix.wav` |
 | `animator` | Startup | `render/`, `output/` | `story/`, `assets/`, `audio/`, `qc/`, `SOURCES.md` | Deterministic `window.renderAt(t)` stage engine, `render/sfx_cues.json`, final `output/<slug>.mp4` |
-| `qc` | **After first render only** | `qc/` | `story/`, `assets/`, `audio/`, `render/`, `output/`, `SOURCES.md` | Script-blind Gemini video audit, PNG frame checks, `ffprobe`/`ebur128` gates, `qc/report.md` |
+| `qc` | **After first render only** | `qc/` | `story/`, `assets/`, `audio/`, `render/`, `output/`, `SOURCES.md` | Script-blind `gemini-api files upload` + `analyze` audit, PNG frame checks, `ffprobe`/`ebur128` gates, `qc/report.md` |
 
 ## 3. Parallel Startup and Handoff Flow
 
@@ -36,9 +36,10 @@ selected model unchanged unless the user explicitly asks for a specific model.
     -   `visuals` sets up `assets/.venv`, builds reusable crop/QA-preview
         helpers, and inspects any user-supplied files (or prepares archives if
         the brief calls for archival media).
-    -   `sound` checks live Gemini API docs for current model IDs (sharing them
-        for `qc` to reuse), sets up `audio/.venv`, confirms API key presence
-        (without printing values), and prepares base micro-SFX tooling.
+    -   `sound` checks `gemini-api whoami` and `gemini-api models` /
+        `gemini-api models list` (sharing confirmed model IDs for `qc` to
+        reuse), sets up `audio/.venv` (local DSP packages only), and prepares
+        base micro-SFX tooling.
     -   `animator` initializes `render/` (`puppeteer-core` + bundled fonts) and
         passes a `1.0 s` smoke-test MP4 at the target resolution and `fps`.
 2.  **Production handoffs:**
@@ -86,12 +87,13 @@ items in every delegated brief:
     crops), orientation lock (no mirrored text/maps), side-by-side raw-vs-final
     QA preserving thin structures, normalized `landmarks` in
     `assets/manifest.json`, and HTTP-200-verified `SOURCES.md` when applicable.
--   **`sound`:** Live model ID check, `v1beta` pinning, never print API keys,
-    never open raw `.wav`/`.mp3` inline, single continuous TTS take +
-    pre-render pronunciation audit, `gemini-transcribe-1` verbatim word
-    alignment (or piecewise RMS-envelope snapping if falling back to a general
-    multimodal model), Lyria instrumental + compact-MP3 Gemini vocal-purity
-    audit + `1 s` RMS offset/leveling check, style-matched local
+-   **`sound`:** `gemini-api whoami` + live model check, never print API keys,
+    never open raw `.wav`/`.mp3` inline, single continuous `gemini-api tts`
+    take + pre-render `gemini-api transcribe` pronunciation check,
+    `gemini-api transcribe --format json` word alignment (or piecewise
+    RMS-envelope snapping if falling back to a general multimodal model),
+    `gemini-api music` instrumental + compact-MP3 `gemini-api analyze`
+    vocal-purity audit + `1 s` RMS offset/leveling check, style-matched local
     `numpy`/`scipy` micro-SFX, and `-16.0 LUFS` / `≤ -1.0 dBTP` master mix
     with breath gating and clean pause/ending fades.
 -   **`animator`:** Local `127.0.0.1` server with traversal guard, bundled
@@ -104,11 +106,11 @@ items in every delegated brief:
     inside safe margins, non-destructive CLI flags, `~20 s` per-frame
     screenshot watchdog + atomic temp-file rename, and explicit `bt709`/`tv`
     `ffmpeg` muxing (`setparams`, `h264_metadata`, `+write_colr`).
--   **`qc`:** Never read `script.md` or `research.md` before the blind Gemini
-    video upload; never open raw MP4/MOV/WAV/MP3 files inline; review
-    downscaled `.png` contact sheets plus targeted 1:1 crops at settled
-    timestamps (filtering mid-count-up and middle-dot false positives); run
-    `ffprobe -count_frames`, `ffmpeg ebur128`, and live HTTP `200` checks on
-    `SOURCES.md` (if present).
+-   **`qc`:** Never read `script.md` or `research.md` before running
+    `gemini-api files upload --wait` + `gemini-api analyze`; never open raw
+    MP4/MOV/WAV/MP3 files inline; review downscaled `.png` contact sheets plus
+    targeted 1:1 crops at settled timestamps (filtering mid-count-up and
+    middle-dot false positives); run `ffprobe -count_frames`, `ffmpeg ebur128`,
+    and live HTTP `200` checks on `SOURCES.md` (if present).
 -   **Explicit "done when" trigger:** Name the exact output files and who to
     notify next.

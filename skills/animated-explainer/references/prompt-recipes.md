@@ -170,7 +170,7 @@ Style Anchor**, not a preset menu or rigid template:
 Adapt these patterns freely to match your subject and `story/design_system.md`
 tokens.
 
-### Nano Banana 3 — Opaque Full-Bleed Backdrop (`background: "opaque"`)
+### Nano Banana 3 — Opaque Full-Bleed Backdrop (`gemini-api image --background opaque`)
 
 > `Full-frame 16:9 [Style Anchor] depicting [environment or atmospheric setting
 > with clear visual depth]. Keep the [center / upper-third / left 55%] open,
@@ -178,7 +178,7 @@ tokens.
 > and crisp labels read cleanly over it. No embedded text, no labels, no
 > borders, and no watermarks.`
 
-### Nano Banana 3 — Style-Anchored Transparent RGBA Cutout (`background: "transparent"` + reference image)
+### Nano Banana 3 — Style-Anchored Transparent RGBA Cutout (`gemini-api image --background transparent -i <ref>`)
 
 > `Matching the exact medium, brush texture, color temperature, and top-left
 > lighting of the reference image: an isolated [single hero object or prop],
@@ -189,20 +189,22 @@ tokens.
 
 ### Nano Banana 3 — Object Segmentation & Layer Decomposition
 
--   **Object segmentation:** Pass an existing photo or illustration alongside a
-    short extraction prompt (`"Extract only the [subject] cleanly along its
-    natural silhouette onto a transparent background, preserving fine edges and
-    removing the background completely"`) with `background: "transparent"`.
+-   **Object segmentation:** Pass an existing photo or illustration via `-i`
+    alongside a short extraction prompt (`"Extract only the [subject] cleanly
+    along its natural silhouette onto a transparent background, preserving fine
+    edges and removing the background completely"`) with `--background
+    transparent --output-mime-type image/png`.
 -   **Layer decomposition:** When splitting one rich illustration into `3-6`
-    stacked parallax layers (`sky`, `midground`, `hero`, `foreground`), leave
-    `response_format.background` unset or `"auto"` so the base backdrop stays
-    opaque while upper layers carry native alpha transparency.
+    stacked parallax layers (`sky`, `midground`, `hero`, `foreground`), omit
+    `--background` and pass `--output-mime-type image/png --thinking-level
+    high` so the base backdrop stays opaque while upper layers carry native
+    alpha transparency.
 
-### Gemini 3.8 Flash TTS — `speech_metadata.style` & Verbatim Transcript
+### Gemini 3.8 Flash TTS — `gemini-api tts --style` & Verbatim Transcript
 
-Keep `NARRATION_TEXT` **strictly verbatim** (only spoken words plus optional
-momentary cues like `<short pause>`), and place sustained delivery direction
-exclusively in `speech_metadata.style`:
+Keep `story/narration.txt` **strictly verbatim** (only spoken words plus
+optional momentary cues like `<short pause>`), and place sustained delivery
+direction exclusively in `--style` (which sets `speech_metadata.style`):
 
 -   **Editorial explainer:** `"Warm, curious, conversational science-magazine
     narrator; crisp articulation, natural rhythm around 160 words per minute,
@@ -237,8 +239,8 @@ Always forbid vocals explicitly and ask for midrange clarity and a clean ending:
 | Cutout cast shadows clip sharply on wide or flat shapes (knives, rulers, branches) | Expand the SVG `<filter>` bounds well past `±15%` (e.g. `y="-85%" height="280%"` for wide shapes, `x="-40%" width="180%"` for tall thin shapes) or switch to pixel-padded `filterUnits="userSpaceOnUse"`. |
 | Dynamic SVG label pills have uneven left/right padding or clipped glyphs | Explicitly `await document.fonts.load(...)` for every active family and weight before running `getBBox()`, and align text with `text-anchor="middle"` inside the computed pill center. |
 | `ffprobe` shows `unknown` for `color_primaries` or `color_transfer` | Keep all three in the `ffmpeg` command: `setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709` in `-vf`, `-bsf:v h264_metadata=video_full_range_flag=0:colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1`, and `-movflags +faststart+write_colr`. |
-| TTS mispronounces a term or speaks stage directions aloud | Remove all non-spoken directions from `NARRATION_TEXT` (move tone to `speech_metadata.style`), run the pre-render compact-MP3 transcript audit before rendering, and respell tricky proper nouns phonetically if needed. |
-| On-screen cues drift out of sync with speech on `50 s+` cuts | Use `gemini-transcribe-1` (`v1beta`) in `verbatim` mode with `timestamp_granularities: ["word"]` and `custom_vocabulary`. If falling back to a general multimodal model, detect speech islands from a `10-20 ms` RMS energy envelope and snap phrase boundaries piecewise. |
-| Lyria track has subtle humming/vocals or cuts off abruptly at the end | Include `"strictly no vocals, no singing, no humming, no chanting"` in the prompt, audit a compact MP3 with Gemini audio understanding, and inspect the `1 s` RMS profile to align the track's resolving chord into the closing hold (or refine stems via `previous_interaction_id`). |
+| TTS mispronounces a term or speaks stage directions aloud | Remove all non-spoken directions from `story/narration.txt` (move tone to `--style`), run the pre-render `gemini-api transcribe --format text --no-speakers --no-timestamps` check before rendering, and respell tricky proper nouns phonetically if needed. |
+| On-screen cues drift out of sync with speech on `50 s+` cuts | Use `gemini-api transcribe -i audio/narration.wav --format json --no-speakers` (`gemini-transcribe-1` default). If falling back to a general multimodal model, detect speech islands from a `10-20 ms` RMS energy envelope and snap phrase boundaries piecewise. |
+| Lyria track has subtle humming/vocals or cuts off abruptly at the end | Include `"strictly no vocals, no singing, no humming, no chanting"` in `audio/music_prompt.txt`, audit a compact MP3 with `gemini-api analyze`, and inspect the `1 s` RMS profile to align the track's resolving chord into the closing hold (or refine stems via `--previous-interaction-id`). |
 | Headless Chrome hangs mid-render on a capture tab | Set a bounded Puppeteer `protocolTimeout` (`45_000 ms`), wrap `Page.captureScreenshot` in a `~20 s` per-frame timeout watchdog that closes and reopens the stalled tab, re-waits for `window.__SCENE_READY__`, retries the frame, and atomically renames the temp MP4 only on `ffmpeg` exit `0`. |
 | Blind QC flags a half-finished number or a phantom hyphen that is not in the video | Remember multimodal video sampling runs around `~1 fps` and can catch animated count-ups mid-ease or normalize middle dots (`·`) and spaced compounds into hyphens. Extract full-resolution `.png` keyframes at settled timestamps and verify visually before editing the stage. |

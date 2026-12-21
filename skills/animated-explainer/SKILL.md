@@ -64,26 +64,30 @@ control):
 
 ```text
 project/
-├── story/          # writer   - research.md (if needed), design_system.md, script.md
+├── story/          # writer   - research.md (if needed), design_system.md, script.md, narration.txt
 ├── assets/         # visuals  - .venv/, raw/, processed/, qa_previews/, tools/, manifest.json
 ├── SOURCES.md      # visuals  - provenance/citations log (when external or cited sources are used)
 ├── audio/          # sound    - .venv/, scripts/, sfx/, narration.wav, word_timings.json, music.wav, master_mix.wav
 ├── render/         # animator - package.json, src/{capture.mjs,server.mjs,main.html,main.js,engine/}, previews/, sfx_cues.json
 ├── output/         # animator - <slug>.mp4 (final master)
-└── qc/             # qc       - blind_gemini_qc.py, blind_gemini_output.md, frames/, report.md
+└── qc/             # qc       - blind_qc_prompt.txt, blind_gemini_output.md, frames/, report.md
 ```
 
 ## Core Guardrails
 
-1.  **Official Public Gemini APIs and Secret Hygiene:** Use `google-genai`
-    (Python) or `@google/genai` (JS/TS) with the Interactions API
-    (`client.interactions.create`). Read `GEMINI_API_KEY` (or `GOOGLE_API_KEY`)
-    from the environment or a local `.env.local` / `.env` file. Never print,
-    log, pass in CLI flags, or commit API keys. Check live docs
-    (`https://aistudio.google.com/docs/latest-model.md`,
-    `https://aistudio.google.com/llms.txt`, `gemini-api-dev`, or
-    `https://gemini-api-docs-mcp.dev`) before locking model IDs, and pin
-    `v1beta` for TTS, Lyria, transcription, and transparent image generation.
+1.  **Official `gemini-api` CLI First and Secret Hygiene:** Use the official
+    [`gemini-api` CLI](https://aistudio.google.com/docs/cli) (`v0.8.0+`;
+    companion skill: `npx skills add google-gemini/gemini-skills --skill gemini-api-cli`)
+    for all Gemini API calls — `image`, `tts`, `transcribe`, `music`,
+    `files upload`, `analyze`, and `models list`. The CLI targets `v1beta` by
+    default and avoids SDK boilerplate. Authenticate via `GEMINI_API_KEY` or
+    `gemini-api configure` (note: the CLI reads `GEMINI_API_KEY`, not
+    `GOOGLE_API_KEY`); never print, log, pass in CLI flags, or commit API keys.
+    Verify flags with `gemini-api <subcommand> --help` or `--dry-run -o json`
+    and check live defaults with `gemini-api models list`. Reserve local Python
+    for image post-processing (`pillow`) and local DSP/mixing
+    (`numpy`/`scipy`/`pyloudnorm`/`soundfile`). Fall back to `google-genai` /
+    `@google/genai` on `v1beta` only if `gemini-api` cannot be installed.
 2.  **One Cohesive Visual Direction:** Commit to a single visual language,
     disciplined palette (ground, surface, ink, and `1-3` accents with strong
     readability contrast), and `1-2` primary bundled offline fonts (plus an
@@ -114,12 +118,14 @@ project/
 
 ## Phase 0 - Preflight Check
 
-In one read-only shell command, confirm installed binaries (`python3`, `uv` or
-`python3 -m venv`, `node`, `npm`, `ffmpeg`, `ffprobe`, and local
-Chrome/Chromium) and verify that `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) is
-exported in the environment or declared in `.env.local` / `.env` (print key
-names only, never values). If the key is missing and the video needs Gemini
-APIs, stop and ask the user to set it before generating media.
+In one read-only shell command, confirm installed binaries (`gemini-api`,
+`python3`, `uv` or `python3 -m venv`, `node`, `npm`, `ffmpeg`, `ffprobe`, and
+local Chrome/Chromium) and verify CLI version and auth with
+`gemini-api --version && gemini-api whoami` (never print raw key values; if
+`GOOGLE_API_KEY` is set without `GEMINI_API_KEY`, export `GEMINI_API_KEY` or
+run `gemini-api configure`). If `gemini-api` or its credentials are missing and
+the video needs Gemini APIs, stop and point the user to
+[README.md](./README.md#gemini-api-cli-setup) before generating media.
 
 ## Phase 1 - Research, Design System, and Script (`writer` -> `story/`)
 
@@ -140,12 +146,14 @@ APIs, stop and ask the user to set it before generating media.
     and [references/prompt-recipes.md](./references/prompt-recipes.md) for style
     anchor examples and prompt patterns.
 3.  **`story/script.md`:**
-    -   **Clean `NARRATION_TEXT` block:** Strictly verbatim spoken text with
-        zero inline stage directions or speaker labels (expand years, symbols,
-        and tricky abbreviations when counting words). For multi-speaker
-        scripts, label each turn separately for structured `speech_metadata`
-        annotations. For voiceover-free videos, write a timed beat sheet
-        instead.
+    -   **Clean `NARRATION_TEXT` block (`story/narration.txt`):** Write
+        strictly verbatim spoken text with zero inline stage directions or
+        speaker labels (expand years, symbols, and tricky abbreviations when
+        counting words), and save the clean text verbatim to
+        `story/narration.txt` so `gemini-api tts -f story/narration.txt` can
+        synthesize it directly. For multi-speaker scripts, format `Speaker: line`
+        turns in `story/dialogue.txt` for `gemini-api tts --multi-speaker`. For
+        voiceover-free videos, write a timed beat sheet instead.
     -   **Structure and tone:** Hook within the first `3 seconds`, link beats
         with cause and friction (*"but / therefore"*, not *"and then"*), match
         the prompt's tone (playful, crisp, inquisitive, cinematic, or
@@ -168,13 +176,15 @@ user-supplied files, then fulfill `ASSET_WISHLIST`.
 1.  **Source by `source_mode`:**
     -   `user`: Copy or convert provided logos, screenshots, photos, or SVGs
         without distorting aspect ratios or cropping critical text.
-    -   `generated`: Use `gemini-nano-banana-3` on `v1beta` (native RGBA
-        transparency for isolated cutouts/props, opaque for full-bleed plates,
-        or object segmentation / layer decomposition for parallax). Establish a
-        **style anchor** from the first approved hero image and pass it as a
-        reference to subsequent calls so palette, lighting, and line weight
-        stay consistent. Ask for **zero baked outlines, zero drop shadows, and
-        zero unintended embedded text** on isolated props (see
+    -   `generated`: Use `gemini-api image` (`gemini-nano-banana-3` default on
+        `v0.8.0+`: `--background transparent` for isolated cutouts/props,
+        `--background opaque` for full-bleed plates, `-i <ref>` for object
+        segmentation, or omit `--background` with `--output-mime-type image/png
+        --thinking-level high` for parallax layer decomposition). Establish a
+        **style anchor** from the first approved hero image and pass it via
+        `-i` to subsequent calls so palette, lighting, and line weight stay
+        consistent. Ask for **zero baked outlines, zero drop shadows, and zero
+        unintended embedded text** on isolated props (see
         [references/prompt-recipes.md](./references/prompt-recipes.md) for
         copy-adaptable prompt templates and troubleshooting).
     -   `procedural`: Hand off pure SVG diagrams, animated charts, icons, and
@@ -213,29 +223,32 @@ user-supplied files, then fulfill `ASSET_WISHLIST`.
 ## Phase 3 - Narration, Music, and Sound Design (`sound` -> `audio/`)
 
 See [references/audio-and-qc.md](./references/audio-and-qc.md) for verified
-API snippets, `v1beta` setup, gain defaults, and mastering rules. Start in
-parallel with Phase 1 by checking live model IDs, setting up `audio/.venv`, and
-building base micro-SFX.
+`gemini-api` CLI commands, gain defaults, and mastering rules. Start in
+parallel with Phase 1 by checking `gemini-api models list`, setting up
+`audio/.venv` for local DSP/mixing, and building base micro-SFX.
 
-1.  **Narration (`audio/narration.wav`):** Generate the full script in one
-    `client.interactions.create` call with `gemini-3.8-flash-tts` (putting tone
-    and pace in `speech_metadata.style` and momentary cues like `<short pause>`
-    inline). Resample to `48 kHz` mono 24-bit PCM, gently gate loud inhales
-    inside long inter-beat pauses (`< -60 dBFS`), and run a quick pre-render
-    transcript/pronunciation audit before cueing or rendering to catch garbled
-    words or echoed style text early. Skip if voiceover-free.
+1.  **Narration (`audio/narration.wav`):** Synthesize the full script in one
+    `gemini-api tts -f story/narration.txt` call (`gemini-3.8-flash-tts`
+    default on `v0.8.0+`, passing tone/pace via `--style "..."` and momentary
+    cues like `<short pause>` inline, or `--multi-speaker` for dialogue).
+    Resample the returned `24 kHz` mono WAV to `48 kHz` mono 24-bit PCM, gently
+    gate loud inhales inside long inter-beat pauses (`< -60 dBFS`), and run a
+    quick pre-render `gemini-api transcribe --format text --no-speakers
+    --no-timestamps` check before cueing or rendering to catch garbled words or
+    echoed style text early. Skip if voiceover-free.
 2.  **Word-level alignment (`audio/word_timings.json`):** Align every spoken
-    word with `gemini-transcribe-1` in `verbatim` mode using
-    `timestamp_granularities: ["word"]` (pass `custom_vocabulary` for tricky
-    names/terms; if falling back to a general multimodal model, snap phrase
-    boundaries piecewise against the `10-20 ms` RMS speech envelope to remove
-    cumulative drift). Verify timestamps on beat transitions, reveals, and pause
-    windows.
+    word with `gemini-api transcribe -i audio/narration.wav --format json
+    --no-speakers --out audio/word_timings.json` (`gemini-transcribe-1`
+    default; upload via `gemini-api files upload --wait` first if the WAV
+    exceeds `~14 MB`, or use `--body` when passing `custom_vocabulary` for
+    tricky names/terms). Verify timestamps on beat transitions, reveals, and
+    pause windows.
 3.  **Instrumental underscore (`audio/music.wav`):** Generate an instrumental
-    track matching the mood, tempo, and duration with `lyria-4` (or `lyria-3.5`
-    / `lyria-3-clip-preview` for image-seeded or short `30 s` cuts; skip if
-    omitted). Resample or export as `48 kHz` stereo, inspect the returned song
-    plan, and **audit with Gemini audio understanding** to verify zero
+    track matching the mood, tempo, and duration with `gemini-api music`
+    (`lyria-4` default on `v0.8.0+`; pass `-m lyria-3.5` or
+    `-m lyria-3-clip-preview` for image-seeded or short `30 s` cuts; skip if
+    omitted). Resample to `48 kHz` stereo, encode a compact `96 kbps` mono MP3,
+    and **audit with `gemini-api analyze -m gemini-helium -i`** to verify zero
     accidental vocals, humming, or awkward dead air.
 4.  **Style-matched micro-SFX (`audio/sfx/*.wav`):** Synthesize restrained,
     `48 kHz` stereo foley locally in Python (`numpy`/`scipy`) matched to the
@@ -299,9 +312,10 @@ target resolution and `fps`.
 
 ## Phase 5 - Blind QC and Revision Protocol (`qc` -> `qc/`)
 
-1.  **Fresh Script-Blind Audit:** After the first render, run
-    `qc/blind_gemini_qc.py` uploading **only** the rendered MP4 via the Gemini
-    Files API (prompt template in
+1.  **Fresh Script-Blind Audit:** After the first render, upload **only** the
+    rendered MP4 via `gemini-api files upload "output/$SLUG.mp4" --wait` and
+    audit it with `gemini-api analyze -m gemini-helium -i "$FILE_URI" "$(cat qc/blind_qc_prompt.txt)" > qc/blind_gemini_output.md`
+    (prompt template in
     [references/audio-and-qc.md](./references/audio-and-qc.md)). Never attach
     `script.md`, `research.md`, or `SOURCES.md`.
 2.  **Pixel Verification (Filter False Positives):** Multimodal models catch
@@ -338,8 +352,10 @@ target resolution and `fps`.
     PNGs.
 -   **Unverified external proof:** Presenting generated art or a later-era
     proxy image as a specific real archival document or photo.
--   **Spliced TTS takes or missing `v1beta`:** Calling TTS sentence-by-sentence
-    or forgetting `api_version="v1beta"` on `google-genai >= 3.0.0`.
+-   **Spliced TTS takes or unconfigured CLI auth:** Calling TTS
+    sentence-by-sentence, putting stage directions in `narration.txt`, or
+    setting only `GOOGLE_API_KEY` when `gemini-api` expects `GEMINI_API_KEY`
+    (or `gemini-api configure`).
 -   **Unchecked Lyria vocals:** Skipping the Gemini audio audit and shipping
     hidden humming or lyrics underneath narration.
 -   **Wall-clock animation drift:** Using `requestAnimationFrame`, CSS
