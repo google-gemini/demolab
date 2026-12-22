@@ -18,6 +18,18 @@ with neon glow unless the brief calls for it.
 
 **Universal design rules:**
 
+-   **Rich mixed-media density (no all-vector slop):** Even for *clean vector*
+    or *technical blueprint* directions, anchor opening, middle, and closing
+    beats with **`4-7` style-anchored generated hero plates, surface textures,
+    or transparent RGBA cutouts** (`gemini-api image`) and nest deterministic
+    SVG/Canvas diagrams inside that material world. Never let `> 40%` of the
+    runtime collapse into flat vector charts or generic white SaaS bento cards.
+    See [design-taste-rubric.md](./design-taste-rubric.md) for the full
+    7-dimension evaluation gate and reference-link visual ingestion protocol.
+-   **Reference-link visual fidelity:** When the user shares a blog post,
+    product site, screenshot, or brand guide, capture/inspect its actual
+    rendered artwork first and sample hex tokens directly from its hero imagery
+    rather than inventing a generic light-mode slide template from text alone.
 -   **Palette discipline:** Define `ground`, `surface`, `primary ink`,
     `secondary ink`, and `1-3` semantic accents (e.g. highlight, mechanism,
     warning). Keep readable text at WCAG AA contrast or better (`>= 4.5:1`
@@ -29,8 +41,9 @@ with neon glow unless the brief calls for it.
     `font-variant-numeric: tabular-nums`.
 -   **Motion continuity:** Balance brisk transitions (eased whip-pans,
     punch-ins, match cuts, or masked wipes) with **clean reading holds** so
-    viewers can digest every label and diagram. Avoid drifting/wobbling small
-    body text.
+    viewers can digest every label and diagram. Never cross-fade overlapping
+    headlines (give outgoing text an explicit exit finishing before incoming
+    titles enter), and avoid drifting/wobbling small body text.
 
 ## 2. Reference Style: Editorial Cutout Collage
 

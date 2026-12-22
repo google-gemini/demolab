@@ -1,18 +1,19 @@
 # Prompt Recipes, Style Anchors & Quick Troubleshooting
 
-Keep every prompt — whether the top-level video brief, a Nano Banana 3 asset
-request, a Gemini TTS style note, or a Lyria 4 music cue — **short, concrete,
-and structurally clear**. Lock one visual direction and focal angle first so
-visuals, typography, voiceover, and underscore serve a single cohesive story.
+Keep every prompt — whether a casual top-level video request, a Nano Banana 3
+asset prompt, a Gemini TTS style note, or a Lyria 4 music cue — **natural,
+concrete, and clear**. You do not need to type pixel dimensions, frame rates,
+safe-margin counts, or beat-by-beat outlines in your request: the skill infers
+canvas specs, pacing, art direction, and asset plans automatically.
 
 --------------------------------------------------------------------------------
 
 ## 1. Style Anchor Examples (Match the Medium to the Subject)
 
 Derive a 1-sentence **Style Anchor** naming medium, surface texture, palette,
-and light direction directly from the brief or any user-provided reference
-images. The six anchors below are **illustrative examples of how to distill a
-Style Anchor**, not a preset menu or rigid template:
+and light direction directly from the brief or any user-provided reference URL,
+screenshot, or brand guide. The six anchors below are **illustrative examples
+of how to distill a Style Anchor**, not a preset menu:
 
 -   **Editorial Cutout Collage:** `"tactile archival paper-cutout illustration
     on warm rag cream cardstock, crisp gouache-painted culinary props, warm
@@ -22,12 +23,14 @@ Style Anchor**, not a preset menu or rigid template:
     gouache illustration in deep midnight indigo and frost blue with soft
     painterly brush texture, warm lantern-gold glows, and delicate snow
     highlights"`
--   **Clean Vector Motion Graphics:** `"crisp Swiss-modernist flat vector
-    editorial illustration on cool gallery off-white, sharp geometric silhouettes,
-    deep graphite ink, signal cobalt and amber accents, and zero gradients"`
--   **Technical Blueprint Schematic:** `"precision engineering drafting
-    schematic on deep cyanotype slate with chalk-white orthographic linework,
-    fine coordinate tick marks, and luminous cyan and coral signal highlights"`
+-   **Editorial Motion Graphics (Mixed-Media):** `"crisp Swiss-modernist
+    editorial illustration on warm gallery off-white stone paper, architectural
+    isometric miniatures with soft directional daylight, deep graphite ink, and
+    signal cobalt and amber accents"`
+-   **Technical Blueprint Schematic:** `"luminous cyanotype drafting-vellum
+    blueprint with subtle archival paper grain, macro studio-lit glass and brass
+    optical cutaway props, chalk-white orthographic linework, and cyan and coral
+    signal highlights"`
 -   **2.5D Layered Photo / Mixed Media:** `"clean contemporary studio
     photography composited over matte charcoal slate with soft directional rim
     light, crisp masked depth planes, and understated hairline callouts"`
@@ -37,30 +40,27 @@ Style Anchor**, not a preset menu or rigid template:
 
 --------------------------------------------------------------------------------
 
-## 2. Generic Example Prompts and Visual Outputs
+## 2. Example Prompts and Visual Outputs
 
-> **Topic Fit:** This workflow shines brightest on generalized conceptual,
+> **Topic Fit & Reference Links:** This workflow shines brightest on conceptual,
 > science, craft, history, everyday systems, and story-driven topics with clear
-> physical or spatial visual metaphors. Dense, metric-heavy product launch blogs
-> or long specification tables are usually served more naturally by static
-> visual reports or slide decks unless distilled into a single narrative angle.
+> physical or spatial visual metaphors — and adapts product or engineering blog
+> links cleanly when it inspects the page's actual artwork and distills the
+> story down to one sharp narrative angle (`2-3` hero proof points).
 
 ### Example 1 — Kitchen Science (Editorial Cutout Collage)
 
 **Prompt:**
 
-> Create a 55-second 16:9 animated explainer titled "Why Your Knife Changes
-> Flavor" in an editorial cutout collage style on warm rag paper. Explain why a
-> dull blade crushes plant cell walls (browning herbs, losing juice, releasing
-> sharp onion gases), why slicing with a claw grip beats pressing straight down,
-> how matching cuts (dice, julienne, chiffonade) control pan heat, surface area,
-> and garlic intensity, and close on a four-step kitchen checklist.
+> Make an animated explainer on why a dull knife actually changes how your food
+> tastes, covering plant cell walls, proper slicing technique, and matching cuts
+> to the pan, in a tactile paper-cutout collage style.
 
 ![Kitchen science explainer animated preview](../examples/knife-cuts-preview.gif)
 
 ![Kitchen science 6-beat storyboard](../examples/knife-cuts-storyboard.jpg)
 
-**Output breakdown:**
+**Output breakdown (inferred automatically by the skill):**
 
 -   **Master specs:** `1920x1080` (`16:9`), `30 fps`, `~55 s`, `-16.0 LUFS`
     integrated, `<= -1.0 dBTP` true peak.
@@ -79,17 +79,15 @@ Style Anchor**, not a preset menu or rigid template:
 
 **Prompt:**
 
-> Create a 50-second 16:9 animated explainer titled "Why Classic Snowflakes
-> Always Have Six Sides" in a cozy hand-painted winter storybook gouache style.
-> Start inside a freezing cloud with V-shaped water molecules (`H2O`), show six
-> molecules snapping into a flat hexagonal ring, animate six feathery arms
-> branching fastest from the six corners, show how different temperature layers
-> along a falling crystal's zigzag path create dendrites, plates, and lacy ferns,
-> and finish with a six-pointed snowflake landing on a knitted winter mitten.
+> Make a cozy winter storybook animated explainer on why classic snowflakes
+> always have six sides, starting with water molecules in a freezing cloud and
+> ending with a snowflake landing on a knitted mitten.
+
+![Snowflake science explainer animated preview](../examples/snowflake-science-preview.gif)
 
 ![Snowflake science 6-beat storyboard](../examples/snowflake-science-storyboard.jpg)
 
-**Output breakdown:**
+**Output breakdown (inferred automatically by the skill):**
 
 -   **Master specs:** `1920x1080` (`16:9`), `30 fps`, `~51 s`, `-16.0 LUFS`
     integrated, `<= -1.0 dBTP` true peak.
@@ -107,61 +105,112 @@ Style Anchor**, not a preset menu or rigid template:
 
 **Prompt:**
 
-> Create a 60-second 16:9 animated explainer titled "How Fiber-Optic Cables
-> Carry Light Around Corners" in a deep cyanotype technical blueprint schematic
-> style. Show an exploded cross-section of glass core and lower-index cladding,
-> demonstrate critical angle and total internal reflection as a laser pulse
-> bounces cleanly through a curved cable, contrast clean bending against a
-> too-tight kink where light leaks out, and finish by showing multiplexed color
-> wavelengths sharing one hair-thin strand.
+> Make an animated explainer on how fiber-optic cables carry light around
+> corners, in a technical blueprint style.
 
--   **Style anchor:** Cyanotype drafting ground (`#0F2537`), chalk-white
-    orthographic strokes (`#F4F7FA`), luminous cyan (`#38D9F5`) and coral
-    (`#FF6B4A`) beam accents, monospace coordinate labels.
--   **Visual beats:** Cross-section reveal -> refractive index step -> animated
-    angle-of-incidence sweep past the critical angle -> curved-cable reflection
-    vs. tight-bend light leak -> wavelength-division multiplexing diagram.
--   **SFX & music feel:** Subtle caliper ticks, soft relay clicks, crisp optical
-    pings, and a steady, minimal marimba-and-synth pulse at `~104 BPM`.
+![Fiber optics explainer animated preview](../examples/fiber-optics-preview.gif)
 
-### Example 4 — Everyday Systems / Economics (Clean Vector Motion Graphics)
+![Fiber optics 6-beat storyboard](../examples/fiber-optics-storyboard.jpg)
 
-**Prompt:**
+**Output breakdown (inferred automatically by the skill):**
 
-> Create a 55-second 16:9 animated explainer titled "Why Adding Highway Lanes
-> Still Creates Traffic Jams" in a crisp Swiss-modernist flat vector motion
-> graphics style. Open on a choked four-lane highway widening to six lanes,
-> explain induced demand as off-peak drivers and transit riders shift back onto
-> the faster road, plot travel time before and after expansion on a clean
-> zero-baseline chart, show bottleneck merge physics where lanes narrow again,
-> and close on moving people instead of cars.
+-   **Master specs:** `1920x1080` (`16:9`), `30 fps`, `60 s`, `-16.0 LUFS`
+    integrated, `<= -1.0 dBTP` true peak.
+-   **Assets & sound:** `6` style-anchored Nano Banana 3 assets (archival
+    Prussian-blue cyanotype paper backdrop + `5` studio-lit transparent RGBA
+    optical cutaways: curved fiber strand, laser prism lens, subsea armored
+    cable bundle, optical amplifier node, and ocean-network globe), paired with
+    analytical SVG optics schematics, `36` blueprint/optical micro-SFX cues, an
+    exposed silent tension drop before the kink-leak reveal, and a vocal-free
+    instrumental underscore.
+-   **Beat progression:** Hook ("How light turns corners") -> dual-index glass
+    layers (`Core n = 1.48`, `Cladding n = 1.46`) -> steep escape vs. shallow
+    critical-angle mirror -> curved total internal reflection bounce -> gentle
+    bend vs. sharp kink light leak + armored cable protection -> multi-color
+    wavelength multiplexing (`One strand, many colors`).
 
--   **Style anchor:** Gallery off-white ground (`#F6F5F1`), graphite ink
-    (`#1A1D21`), signal cobalt (`#1D5BD6`) and amber (`#E08A1E`) traffic flows.
--   **Diagram discipline:** Start every travel-time and vehicle-throughput axis
-    at zero, reveal dashed flow arrows with SVG `<mask>` strokes (never crawling
-    dashes), and keep on-screen labels to `1-4` words (`Induced Demand`,
-    `Latent Trips`, `Merge Bottleneck`).
--   **Voice & music feel:** Curious, crisp editorial narrator (`~160 WPM`) over
-    a rhythmic pizzicato-and-brush-percussion instrumental track.
-
-### Example 5 — Short-Form Vertical Social (`9:16`, `25 s`, Risograph / Screenprint)
+### Example 4 — Everyday Systems / Economics (Clean Editorial Motion Graphics)
 
 **Prompt:**
 
-> Create a 25-second 9:16 vertical animated explainer (`1080x1920`, `30 fps`)
-> titled "Why Over-Extracted Coffee Tastes Bitter" in a bold two-tone risograph
-> screenprint style (espresso brown, burnt orange, warm cream). Keep narration
-> tight (~60 words), keep all text inside vertical safe margins (`210 px` top,
-> `320 px` bottom, `130 px` right), show acids, sugars, and bitter compounds
-> dissolving in order during a pour-over brew, and close with a one-line grind
-> fix.
+> Explain why widening highways still creates traffic jams, in a clean modern
+> editorial motion graphics style.
 
--   **Vertical pacing:** `~60-65` spoken words (`~2.5 words/s`), `3` bold visual
-    beats (compound extraction timeline -> fine vs. coarse grind surface-area
-    swap -> `"Grind coarser, stop earlier"` payoff hold).
--   **Audio:** Use `lyria-3-clip-preview` (or trim a `lyria-4` phrase to a clean
-    resolving chord) plus subtle ceramic cup and pour micro-SFX.
+![Highway traffic explainer animated preview](../examples/highway-traffic-preview.gif)
+
+![Highway traffic 6-beat storyboard](../examples/highway-traffic-storyboard.jpg)
+
+**Output breakdown (inferred automatically by the skill):**
+
+-   **Master specs:** `1920x1080` (`16:9`), `30 fps`, `~57 s`, `-16.0 LUFS`
+    integrated, `<= -1.0 dBTP` true peak.
+-   **Assets & sound:** `8` style-anchored Nano Banana 3 assets (warm mineral
+    rag paper Ligne Claire highway overpass plate + walkable city skyline
+    horizon plate + `6` transparent RGBA cutouts: amber/cobalt cars, commuter
+    rail train, city bus, cyclist, traffic barricades), paired with Swiss
+    editorial typography, zero-baseline charts, masked dashed flow arrows, `28`
+    tactile editorial/transit micro-SFX cues, and a vocal-free rhythmic
+    instrumental underscore.
+-   **Beat progression:** Hook (4-to-6 lane widening filling back to gridlock)
+    -> induced demand & latent trips shifting off transit and off-peak hours ->
+    zero-baseline travel-time rebound (`38 min` -> `22 min` brief dip ->
+    `38 min` rebound) -> 6-to-4 merge bottleneck and backward braking shockwave
+    -> hourly capacity per lane (`2,000` cars vs. `8,000` bus vs. `40,000`
+    rapid rail) -> payoff hold (`"Smarter cities move people."`).
+
+### Example 5 — Short-Form Vertical Social (`9:16`, Risograph / Screenprint)
+
+**Prompt:**
+
+> Make a quick vertical explainer on why over-extracted coffee tastes bitter
+> and how a coarser grind fixes it, in a bold risograph print style.
+
+![Coffee extraction vertical explainer animated preview](../examples/coffee-extraction-preview.gif)
+
+![Coffee extraction 4-beat vertical storyboard](../examples/coffee-extraction-storyboard.jpg)
+
+**Output breakdown (inferred automatically by the skill):**
+
+-   **Master specs:** `1080x1920` (`9:16` vertical), `30 fps`, `25 s`, `~62`
+    spoken words, vertical social safe margins (`210 px` top, `320 px` bottom,
+    `72 px` left, `130 px` right), `>= 28 px` label sizes, `-16.0 LUFS`
+    integrated, `<= -1.0 dBTP` true peak.
+-   **Assets & sound:** `6` style-anchored three-ink Nano Banana 3 risograph
+    assets (9:16 uncoated cotton rag paper backdrop + `5` transparent RGBA
+    cutouts: pour-over dripper & carafe, steaming ceramic mug, roasted beans,
+    fine grind mound, coarse grind mound in espresso brown, burnt orange, and
+    warm ochre), paired with animated extraction-stage bars and pore-flow
+    schematics, `18` ceramic/pour/grinder micro-SFX cues, and a vocal-free
+    instrumental cue resolving cleanly at `25 s`.
+-   **Beat progression:** Hook ("Why coffee tastes bitter — not the beans") ->
+    three dissolving flavor stages (`Acids` -> `Sugars` -> `Bitters`) -> fine
+    grind (trapped water, slow flow) vs. coarse grind (open channels, clean
+    flow) -> payoff hold (`"Grind coarser, stop earlier"`).
+
+### Example 6 — Reference-Link & Brand-Style Adaptation (Blog / Product URL)
+
+**Prompt:**
+
+> Turn this engineering blog post
+> (`https://example.com/blog/how-distributed-locks-work`) into a 60-second
+> animated explainer. Match the dark sculptural art direction and color palette
+> from the post's hero visuals instead of making it look like plain slides.
+
+**Output breakdown (what the skill does automatically):**
+
+-   **Visual DNA ingestion (Phase 0/1):** Captures rendered screenshots of the
+    linked page in headless Chromium, samples exact hex tokens from the hero
+    artwork (ground, midtone glow, ink, semantic accents — never generic browser
+    chrome), and documents lighting, material texture, and typography mood.
+-   **Narrative distillation:** Extracts one crisp central mechanism (`2-3` hero
+    proof points max) rather than dumping every benchmark or code block onto
+    text-wall slides.
+-   **Style-anchored asset suite:** Generates 1 opaque hero style-anchor plate
+    matching the article's aesthetic (verified side-by-side against the page
+    screenshot), chains `4-6` supporting plates and transparent RGBA physical
+    metaphor cutouts via `-i "$HERO"`, and passes the Phase 5 7-dimension
+    Design Taste Gate (`>= 4.2/5.0`, zero dimensions `< 4`, zero banned
+    anti-patterns) alongside script-blind accuracy QC.
 
 --------------------------------------------------------------------------------
 
@@ -236,11 +285,14 @@ Always forbid vocals explicitly and ask for midrange clarity and a clean ending:
 
 | Symptom | Fix |
 | :--- | :--- |
+| Middle beats feel like a flat PowerPoint or SaaS bento slide deck | Audit against [design-taste-rubric.md](./design-taste-rubric.md): generate `4-7` style-anchored plates and transparent RGBA cutouts chained via `-i "$HERO"` across opening, middle, and closing beats, and remove generic card boxes or orphan line icons. |
+| Video from a blog/product URL looks nothing like the source page's aesthetic | Visually capture the page first in headless Chromium, sample hexes directly from its hero artwork (not browser chrome), and verify the generated style-anchor plate side-by-side before building scenes. |
+| Outgoing headline ghosts behind the incoming beat's title during a transition | Give every headline and oversized background watermark an explicit `exitAt` / `exitDur` that reaches `opacity: 0` cleanly before the incoming title starts fading in. |
 | Cutout cast shadows clip sharply on wide or flat shapes (knives, rulers, branches) | Expand the SVG `<filter>` bounds well past `±15%` (e.g. `y="-85%" height="280%"` for wide shapes, `x="-40%" width="180%"` for tall thin shapes) or switch to pixel-padded `filterUnits="userSpaceOnUse"`. |
 | Dynamic SVG label pills have uneven left/right padding or clipped glyphs | Explicitly `await document.fonts.load(...)` for every active family and weight before running `getBBox()`, and align text with `text-anchor="middle"` inside the computed pill center. |
 | `ffprobe` shows `unknown` for `color_primaries` or `color_transfer` | Keep all three in the `ffmpeg` command: `setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709` in `-vf`, `-bsf:v h264_metadata=video_full_range_flag=0:colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1`, and `-movflags +faststart+write_colr`. |
 | TTS mispronounces a term or speaks stage directions aloud | Remove all non-spoken directions from `story/narration.txt` (move tone to `--style`), run the pre-render `gemini-api transcribe --format text --no-speakers --no-timestamps` check before rendering, and respell tricky proper nouns phonetically if needed. |
 | On-screen cues drift out of sync with speech on `50 s+` cuts | Use `gemini-api transcribe -i audio/narration.wav --format json --no-speakers` (`gemini-transcribe-1` default). If falling back to a general multimodal model, detect speech islands from a `10-20 ms` RMS energy envelope and snap phrase boundaries piecewise. |
 | Lyria track has subtle humming/vocals or cuts off abruptly at the end | Include `"strictly no vocals, no singing, no humming, no chanting"` in `audio/music_prompt.txt`, audit a compact MP3 with `gemini-api analyze`, and inspect the `1 s` RMS profile to align the track's resolving chord into the closing hold (or refine stems via `--previous-interaction-id`). |
-| Headless Chrome hangs mid-render on a capture tab | Set a bounded Puppeteer `protocolTimeout` (`45_000 ms`), wrap `Page.captureScreenshot` in a `~20 s` per-frame timeout watchdog that closes and reopens the stalled tab, re-waits for `window.__SCENE_READY__`, retries the frame, and atomically renames the temp MP4 only on `ffmpeg` exit `0`. |
+| Headless Chrome hangs mid-render on a capture tab | Set a bounded Puppeteer `protocolTimeout` (`45_000 ms`), wrap `Page.captureScreenshot` in a `~20 s` per-frame timeout watchdog that closes and reopens the stalled tab, re-wait for `window.__SCENE_READY__`, retries the frame, and atomically renames the temp MP4 only on `ffmpeg` exit `0`. |
 | Blind QC flags a half-finished number or a phantom hyphen that is not in the video | Remember multimodal video sampling runs around `~1 fps` and can catch animated count-ups mid-ease or normalize middle dots (`·`) and spaced compounds into hyphens. Extract full-resolution `.png` keyframes at settled timestamps and verify visually before editing the stage. |

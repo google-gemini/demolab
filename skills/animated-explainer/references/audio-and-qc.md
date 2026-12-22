@@ -229,12 +229,15 @@ needed, and delete the uploaded file afterward with `gemini-api files delete
     verbatim quote `VERIFIED / NEEDS CHECK / INACCURATE / MISLEADING`. For
     fictional, product, or conceptual explainers, verify logical clarity and
     flag contradictions between narration and visuals.
-5.  **Editorial, Visual, and Audio Craft Critique:** Hook strength, pacing,
-    safe margins and overlaps, arrow alignment and diagram accuracy, readability
-    of charts/maps, transition smoothness, music ducking, pause-drop sync, and
-    ending hold.
-6.  **Prioritized Defect List:** Split into **BLOCKERS** vs. **POLISH** with
-    exact timestamps and concrete fixes.
+5.  **Editorial, Visual, Design-Taste, and Audio Craft Critique:** Hook
+    strength, pacing, safe margins and overlaps, imagery richness (flag if
+    middle beats collapse into flat all-vector charts, generic SaaS bento
+    cards, or orphan stock line icons), cross-fade headline collisions, arrow
+    alignment and diagram accuracy, readability of charts/maps, transition
+    smoothness, music ducking, pause-drop sync, and ending hold.
+6.  **Prioritized Defect List:** Split into **BLOCKERS** (including any
+    design-taste anti-patterns) vs. **POLISH** with exact timestamps and
+    concrete fixes.
 
 **Mandatory post-audit step:** Cross-check every reported visual defect against
 extracted full-resolution `.png` frames at settled timestamps before routing
@@ -245,3 +248,21 @@ under cumulative request media budgets. Watch for two common `~1 fps`
 multimodal false positives: sampling animated counters mid-count-up (verify on
 the settled frame right after the ease finishes) and normalizing middle dots
 (`·`) or spaced compound words into hyphens.
+
+## 8. Design Taste Evaluation Gate (Phase 5)
+
+Alongside script-blind factual QC, score settled full-resolution `.png`
+keyframes across all 7 dimensions in
+[design-taste-rubric.md](./design-taste-rubric.md) (`D1` Art Direction Fidelity,
+`D2` Imagery Richness & Mixed-Media Craft, `D3` Composition & Breathing Room,
+`D4` Typography & Contrast, `D5` Style Anchor & Asset Cohesion, `D6` Visual
+Storytelling Clarity, `D7` Motion Choreography & Pacing) on a `1–5` scale:
+
+-   **PASS:** Average **`>= 4.2 / 5.0`**, **0 dimensions `< 4`**, and **0
+    Banned Anti-Patterns** (all-vector slide-deck monotony, generic SaaS bento
+    cards, orphan stock icons, benchmark-dump text walls, unanchored style
+    drift, ghosting cross-fade collisions, or text-only reference ingestion).
+-   **REVISE (Block):** Average `< 4.2`, any single dimension `<= 3`, or any
+    Banned Anti-Pattern -> route concrete timestamped fixes to `visuals` /
+    `animator`, re-render affected beats, and log all scores plus before/after
+    fixes in `qc/report.md`.

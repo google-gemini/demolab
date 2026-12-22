@@ -1,51 +1,85 @@
 # Animated Explainer
 
-Build crisp, engaging animated explainer videos for any topic, visual style,
-duration, and aspect ratio — rendered frame-by-frame in headless Chromium from a
-deterministic HTML/SVG/Canvas stage, locked to word-level Gemini TTS narration
-timings, scored with Lyria instrumental music and procedural micro-SFX, and
-audited end-to-end with a fresh script-blind multimodal video review.
+Build crisp, art-directed animated explainer videos for any topic, reference
+link, visual style, duration, and aspect ratio — rendered frame-by-frame in
+headless Chromium from a deterministic HTML/SVG/Canvas stage, anchored with
+style-consistent Nano Banana 3 plates and transparent cutouts, locked to
+word-level Gemini TTS narration timings, scored with Lyria instrumental music
+and procedural micro-SFX, and audited end-to-end with both a 7-dimension design
+taste gate and a fresh script-blind multimodal video review.
 
 ![Kitchen science explainer animated preview](examples/knife-cuts-preview.gif)
 
 ## Visual Gallery
 
 The skill adapts its medium, palette, typography, motion grammar, and sound
-design to each topic rather than forcing one house template. Below are two
-complete `1920x1080` (`30 fps`) explainers built with two distinct visual
-directions:
+design to each topic (or user-provided reference URL / brand guide) rather than
+forcing one house template or falling back to flat vector slides. Just describe
+what you want naturally — the skill infers resolution, pacing, safe margins,
+generated-imagery asset plans, and sound design automatically.
 
 ### 1. Editorial Cutout Collage — Kitchen Science (`~55 s`)
 
-> *"Create a 55-second 16:9 animated explainer titled 'Why Your Knife Changes
-> Flavor' in an editorial cutout collage style on warm rag paper. Explain why a
-> dull blade crushes plant cell walls, why slicing with a claw grip beats
-> pressing straight down, how matching cuts control pan heat and garlic
-> intensity, and close on a four-step kitchen checklist."*
+> *"Make an animated explainer on why a dull knife actually changes how your
+> food tastes, covering plant cell walls, proper slicing technique, and matching
+> cuts to the pan, in a tactile paper-cutout collage style."*
 
 ![Kitchen science 6-beat storyboard](examples/knife-cuts-storyboard.jpg)
 
 ### 2. Illustrated Storybook Gouache — Nature & Physics (`~51 s`)
 
-> *"Create a 50-second 16:9 animated explainer titled 'Why Classic Snowflakes
-> Always Have Six Sides' in a cozy hand-painted winter storybook gouache style.
-> Start inside a freezing cloud with V-shaped water molecules (`H2O`), show six
-> molecules snapping into a flat hexagonal ring, animate six feathery arms
-> branching fastest from the corners, compare temperature bands along falling
-> paths, and finish with a snowflake landing on a knitted winter mitten."*
+> *"Make a cozy winter storybook animated explainer on why classic snowflakes
+> always have six sides, starting with water molecules in a freezing cloud and
+> ending with a snowflake landing on a knitted mitten."*
+
+![Snowflake science explainer animated preview](examples/snowflake-science-preview.gif)
 
 ![Snowflake science 6-beat storyboard](examples/snowflake-science-storyboard.jpg)
 
-See [references/prompt-recipes.md](references/prompt-recipes.md) for three more
-ready-to-use prompts (blueprint schematic, clean vector motion graphics, and
-`9:16` vertical risograph), modality prompt patterns, and troubleshooting.
+### 3. Technical Blueprint Schematic — Optical Physics (`~60 s`)
+
+> *"Make an animated explainer on how fiber-optic cables carry light around
+> corners, in a technical blueprint style."*
+
+![Fiber optics explainer animated preview](examples/fiber-optics-preview.gif)
+
+![Fiber optics 6-beat storyboard](examples/fiber-optics-storyboard.jpg)
+
+### 4. Clean Editorial Motion Graphics — Urban Systems (`~57 s`)
+
+> *"Explain why widening highways still creates traffic jams, in a clean modern
+> editorial motion graphics style."*
+
+![Highway traffic explainer animated preview](examples/highway-traffic-preview.gif)
+
+![Highway traffic 6-beat storyboard](examples/highway-traffic-storyboard.jpg)
+
+### 5. Vertical Risograph Print (`9:16`) — Coffee Extraction (`~25 s`)
+
+> *"Make a quick vertical explainer on why over-extracted coffee tastes bitter
+> and how a coarser grind fixes it, in a bold risograph print style."*
+
+![Coffee extraction vertical explainer animated preview](examples/coffee-extraction-preview.gif)
+
+![Coffee extraction 4-beat vertical storyboard](examples/coffee-extraction-storyboard.jpg)
+
+See [references/prompt-recipes.md](references/prompt-recipes.md) for full output
+breakdowns of all five videos, a Reference-Link / Brand-Style adaptation prompt
+example, modality prompt patterns, and troubleshooting.
 
 ## Capabilities & Supported Formats
 
--   **Visual directions:** Editorial cutout collage, illustrated storybook /
-    gouache, clean vector motion graphics, technical blueprint schematic, 2.5D
-    layered photo / mixed media, risograph / screenprint, and deterministic
-    Canvas 2D / lightweight WebGL simulations.
+-   **Reference-link & brand-style art direction:** Share a blog post, product
+    URL, screenshot, or brand guide and the skill visually captures its
+    rendered artwork first (never text-only scraping), extracts exact palette
+    and lighting DNA, and builds a cohesive style-anchored generated imagery
+    suite around it.
+-   **Rich mixed-media visual directions:** Editorial cutout collage,
+    illustrated storybook / gouache, editorial motion graphics, technical
+    blueprint schematic, 2.5D layered photo / mixed media, risograph /
+    screenprint, and deterministic Canvas 2D / lightweight WebGL simulations —
+    always anchoring key beats with bespoke Nano Banana 3 plates and
+    transparent cutouts rather than sterile all-vector slides.
 -   **Formats & pacing:** `16:9` HD (`1920x1080`, default) and 4K (`3840x2160`),
     `9:16` vertical (`1080x1920`), `1:1` square (`1080x1080`), and `4:5`
     portrait (`1080x1350`); `30 fps` or `60 fps`; `15 s` teasers up to `3 min`
@@ -56,20 +90,23 @@ ready-to-use prompts (blueprint schematic, clean vector motion graphics, and
     (`gemini-api music` with `lyria-4` / `lyria-3.5` / `lyria-3-clip-preview`),
     style-matched local `numpy`/`scipy` micro-SFX, and `-16.0 LUFS` /
     `<= -1.0 dBTP` master mixing.
--   **Quality assurance:** Fresh script-blind Gemini multimodal video audit via
-    `gemini-api files upload --wait` + `gemini-api analyze`, settled-frame
-    `.png` pixel verification, `ffprobe` broadcast VUI checks (`yuv420p`,
-    `bt709`/`tv`, `+faststart`), and `ebur128` loudness verification.
+-   **Dual quality gates:** 7-dimension Design Taste Evaluation Rubric
+    ([references/design-taste-rubric.md](references/design-taste-rubric.md),
+    `>= 4.2/5.0`, zero dimensions `< 4`, zero banned anti-patterns) paired with
+    a fresh script-blind Gemini multimodal video audit via `gemini-api files
+    upload --wait` + `gemini-api analyze`, settled `.png` pixel verification,
+    `ffprobe` broadcast VUI checks (`yuv420p`, `bt709`/`tv`, `+faststart`), and
+    `ebur128` loudness verification.
 
 ### Where It Shines
 
-`animated-explainer` performs strongest on **generalized conceptual, science,
-craft, history, everyday systems, and story-driven topics** where visual
-metaphors and staged cause-and-effect motion carry the explanation. For dense,
-stat-heavy launch blogs or multi-column benchmark breakdowns, distilling the
-material down to one sharp narrative angle — or pairing static charts via
-[`research-visuals`](../research-visuals) — usually produces a cleaner result
-than packing dense specs into spoken video.
+`animated-explainer` performs strongest on **conceptual, science, craft,
+history, everyday systems, and story-driven topics** where physical and spatial
+visual metaphors carry the explanation. When adapting **blog posts, docs, or
+product launch URLs**, visually capturing the page's art direction and
+distilling the story down to **one sharp narrative angle** (`2-3` hero proof
+points) — or pairing exhaustive benchmark tables via
+[`research-visuals`](../research-visuals) — keeps the video crisp and memorable.
 
 ## Installation
 
@@ -148,25 +185,30 @@ In addition to `gemini-api`, ensure these local tools are installed:
     `puppeteer-core`
 -   `ffmpeg` and `ffprobe` — broadcast H.264/AAC encoding, PNG frame
     extraction, and `ebur128` loudness checks
--   Local Google Chrome or Chromium — deterministic headless frame capture
+-   Local Google Chrome or Chromium — deterministic headless frame capture and
+    visual inspection of reference URLs
 
 ## Quick Example Prompts
 
-Copy, paste, and customize any of these prompts after installing the skill (more
-examples in [references/prompt-recipes.md](references/prompt-recipes.md)):
+Copy, paste, and customize any of these natural prompts after installing the
+skill (more details in [references/prompt-recipes.md](references/prompt-recipes.md)):
 
--   **Science & Physics:** *"Make a 50-second animated explainer on why classic
-    snowflakes always have six sides, using a cozy illustrated winter gouache
-    style."*
--   **Engineering Blueprint:** *"Build a 60-second cyanotype technical blueprint
-    explainer showing how fiber-optic cables carry light around corners via
-    total internal reflection."*
--   **Everyday Systems:** *"Create a 55-second clean flat-vector motion graphics
-    explainer on why widening highways still creates traffic jams (induced
-    demand)."*
--   **Vertical Short (`9:16`):** *"Make a punchy 25-second 9:16 vertical
-    risograph explainer on why over-extracted coffee tastes bitter and how a
-    coarser grind fixes it."*
+-   **Science & Physics:** *"Make a cozy winter storybook animated explainer on
+    why classic snowflakes always have six sides, starting with water molecules
+    in a freezing cloud and ending with a snowflake landing on a knitted
+    mitten."*
+-   **Engineering Blueprint:** *"Make an animated explainer on how fiber-optic
+    cables carry light around corners, in a technical blueprint style."*
+-   **Everyday Systems:** *"Explain why widening highways still creates traffic
+    jams, in a clean modern editorial motion graphics style."*
+-   **Vertical Short (`9:16`):** *"Make a quick vertical explainer on why
+    over-extracted coffee tastes bitter and how a coarser grind fixes it, in a
+    bold risograph print style."*
+-   **Reference-Link / Brand Style:** *"Turn this engineering blog post
+    (`https://example.com/blog/how-distributed-locks-work`) into a 60-second
+    animated explainer. Match the dark sculptural art direction and color
+    palette from the post's hero visuals instead of making it look like plain
+    slides."*
 
 ## Skill Structure
 
@@ -175,14 +217,22 @@ skills/animated-explainer/
 ├── SKILL.md                             # Core workflow, guardrails, and 6-phase pipeline
 ├── README.md                            # Overview, visual gallery, setup, and usage
 ├── examples/
-│   ├── knife-cuts-preview.gif           # Animated highlight preview (editorial cutout collage)
+│   ├── knife-cuts-preview.gif           # Animated preview (editorial cutout collage)
 │   ├── knife-cuts-storyboard.jpg        # 6-beat storyboard (kitchen science)
-│   └── snowflake-science-storyboard.jpg # 6-beat storyboard (illustrated storybook gouache)
+│   ├── snowflake-science-preview.gif    # Animated preview (storybook gouache)
+│   ├── snowflake-science-storyboard.jpg # 6-beat storyboard (nature & physics)
+│   ├── fiber-optics-preview.gif         # Animated preview (technical blueprint schematic)
+│   ├── fiber-optics-storyboard.jpg      # 6-beat storyboard (optical physics)
+│   ├── highway-traffic-preview.gif      # Animated preview (editorial motion graphics)
+│   ├── highway-traffic-storyboard.jpg   # 6-beat storyboard (urban systems)
+│   ├── coffee-extraction-preview.gif    # Animated preview (9:16 vertical risograph)
+│   └── coffee-extraction-storyboard.jpg # 4-beat vertical storyboard (coffee extraction)
 └── references/
+    ├── design-taste-rubric.md           # 7-dimension taste rubric, PASS/REVISE gates, URL art-direction protocol
     ├── design-and-rendering.md          # Visual directions, gemini-api image cutouts, SVG math, Chrome + ffmpeg
-    ├── audio-and-qc.md                  # Verified gemini-api CLI audio & QC commands, mix gains, blind QC prompt
+    ├── audio-and-qc.md                  # Verified gemini-api CLI audio & QC commands, mix gains, blind QC + taste gate
     ├── roles-and-workflow.md            # 5-role ownership matrix, parallel handoffs, starter briefs
-    └── prompt-recipes.md                # Style anchors, generic prompt gallery, modality templates, troubleshooting
+    └── prompt-recipes.md                # Natural prompt gallery, style anchors, modality templates, troubleshooting
 ```
 
 ## License

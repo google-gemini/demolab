@@ -42,9 +42,19 @@ selected model unchanged unless the user explicitly asks for a specific model.
         base micro-SFX tooling.
     -   `animator` initializes `render/` (`puppeteer-core` + bundled fonts) and
         passes a `1.0 s` smoke-test MP4 at the target resolution and `fps`.
-2.  **Production handoffs:**
+2.  **Production handoffs & Phase 1 Taste Sign-Off:**
+    -   If a reference URL, website, screenshot, or brand guide was provided,
+        `writer` visually captures/inspects its rendered artwork first (never
+        text-only scraping) and extracts exact hex colors, lighting, material
+        texture, and imagery density into `story/design_system.md`.
     -   `writer` finishes `story/*` -> notify `visuals`, `sound`, and
         `animator`.
+    -   **Phase 1 Taste Sign-Off (`D1` / `D2` / `D5`):** Once `visuals`
+        generates the first opaque hero style-anchor image, verify
+        `design_system.md`, `ASSET_WISHLIST` (`4-7` style-anchored assets
+        spanning opening, middle, and closing beats), and the style anchor
+        against [design-taste-rubric.md](./design-taste-rubric.md) before
+        full scene assembly.
     -   `sound` finishes `narration.wav` + `word_timings.json` + `music.wav`
         (if used) -> notify `animator`.
     -   `visuals` finishes `assets/processed/*` + `assets/manifest.json` (+
@@ -52,16 +62,19 @@ selected model unchanged unless the user explicitly asks for a specific model.
     -   `animator` exports `render/sfx_cues.json` -> notify `sound` to mix
         `audio/master_mix.wav` -> `sound` notifies `animator` -> `animator`
         renders `output/<slug>.mp4` and notifies coordinator.
-3.  **Blind QC spawn:** Launch a **fresh** `qc` worker pointing strictly to the
-    rendered MP4 path, target technical specs, and verified model IDs. Share
-    `SOURCES.md` only for URL/provenance checks **after** the blind video
+3.  **Blind QC & Design Taste Gate spawn:** Launch a **fresh** `qc` worker
+    pointing strictly to the rendered MP4 path, target technical specs,
+    verified model IDs, and [design-taste-rubric.md](./design-taste-rubric.md).
+    Share `SOURCES.md` only for URL/provenance checks **after** the blind video
     upload finishes.
 4.  **Revision loop and completion:**
     -   `qc` verifies every Gemini flag against extracted full-resolution
-        `.png` frames and routes true blockers directly to the owning role.
-    -   Once `qc` reports `0` blockers, spot-check key extracted `.png` frames
-        directly and deliver the final MP4 path, concise summary, and any
-        `SOURCES.md` / `qc/report.md` links.
+        `.png` frames, scores all 7 Design Taste dimensions (`PASS`: average
+        `>= 4.2/5.0`, zero dimensions `< 4`, zero Banned Anti-Patterns), and
+        routes true factual or taste blockers directly to the owning role.
+    -   Once `qc` reports `0` blockers and Design Taste `PASS`, spot-check key
+        extracted `.png` frames directly and deliver the final MP4 path,
+        concise summary, and any `SOURCES.md` / `qc/report.md` links.
     -   In multi-agent sessions where idle workers cost nothing while waiting,
         keep them available until follow-up edits are unlikely, then shut them
         down cleanly per host conventions.
@@ -75,17 +88,22 @@ items in every delegated brief:
     duration, resolution, aspect ratio, `fps`, exclusive folder ownership,
     do-not-touch list, and path to this skill's `SKILL.md` plus the role's
     reference file.
--   **`writer`:** Single sharp focal angle, verified facts/quotes (when
-    nonfiction), invention-vs-adoption accuracy, cohesive visual direction
-    tailored to the subject (no default beige/neon reflex), duration-scaled
-    clean `NARRATION_TEXT` (or multi-speaker turns / silent beat sheet),
+-   **`writer`:** Single sharp focal angle (`2-3` hero proof points max),
+    verified facts/quotes (when nonfiction), invention-vs-adoption accuracy,
+    visual capture of any user-provided reference URL/brand guide before
+    drafting `design_system.md` (never text-only scraping), cohesive
+    mixed-media direction (`4-7` style-anchored generated plates/cutouts across
+    beats, zero all-vector slide fallback), duration-scaled clean
+    `NARRATION_TEXT` (or multi-speaker turns / silent beat sheet),
     pronunciation notes, deliberate breathing-room beat, storyboard, and
     `ASSET_WISHLIST` with `source_mode` and `stage_role`.
 -   **`visuals`:** Exact `source_mode` mix (enforce PD/CC0-only strictly when
-    requested), shared style anchor for generated images, zero baked rims,
-    shadows, or stray text on isolated props, natural silhouettes (no oval
-    crops), orientation lock (no mirrored text/maps), side-by-side raw-vs-final
-    QA preserving thin structures, normalized `landmarks` in
+    requested), generate 1 opaque hero style anchor first and verify against
+    D1/D2/D5 (and any captured reference screenshot) before chaining `4-6`
+    supporting plates & transparent RGBA cutouts via `-i "$HERO"`, zero baked
+    rims, shadows, or stray text on isolated props, natural silhouettes (no
+    oval crops), orientation lock (no mirrored text/maps), side-by-side
+    raw-vs-final QA preserving thin structures, normalized `landmarks` in
     `assets/manifest.json`, and HTTP-200-verified `SOURCES.md` when applicable.
 -   **`sound`:** `gemini-api whoami` + live model check, never print API keys,
     never open raw `.wav`/`.mp3` inline, single continuous `gemini-api tts`
@@ -110,7 +128,10 @@ items in every delegated brief:
     `gemini-api files upload --wait` + `gemini-api analyze`; never open raw
     MP4/MOV/WAV/MP3 files inline; review downscaled `.png` contact sheets plus
     targeted 1:1 crops at settled timestamps (filtering mid-count-up and
-    middle-dot false positives); run `ffprobe -count_frames`, `ffmpeg ebur128`,
-    and live HTTP `200` checks on `SOURCES.md` (if present).
+    middle-dot false positives); score all 7 Design Taste dimensions in
+    [design-taste-rubric.md](./design-taste-rubric.md) (`PASS`: average
+    `>= 4.2/5.0`, zero dimensions `< 4`, zero Banned Anti-Patterns); run
+    `ffprobe -count_frames`, `ffmpeg ebur128`, and live HTTP `200` checks on
+    `SOURCES.md` (if present).
 -   **Explicit "done when" trigger:** Name the exact output files and who to
     notify next.
