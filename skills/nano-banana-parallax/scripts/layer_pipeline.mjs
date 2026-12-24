@@ -30,8 +30,16 @@ const MIME_BY_EXT = {
   '.gif': 'image/gif',
 };
 const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const RGB_RE =
-  /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i;
+const NUM_RE = '(?:\\d+(?:\\.\\d+)?|\\.\\d+)';
+const ALPHA_RE = `${NUM_RE}%?`;
+const RGB_COMMA_RE = new RegExp(
+  `^rgba?\\(\\s*(${NUM_RE})\\s*,\\s*(${NUM_RE})\\s*,\\s*(${NUM_RE})(?:\\s*,\\s*(${ALPHA_RE}))?\\s*\\)$`,
+  'i'
+);
+const RGB_SPACE_RE = new RegExp(
+  `^rgba?\\(\\s*(${NUM_RE})\\s+(${NUM_RE})\\s+(${NUM_RE})(?:\\s*\\/\\s*(${ALPHA_RE}))?\\s*\\)$`,
+  'i'
+);
 
 const LIN_LUT = Float64Array.from({ length: 256 }, (_, i) => {
   const c = i / 255;
@@ -53,7 +61,15 @@ export function parseNum(raw, label, lo = -Infinity, hi = Infinity, gt = false) 
   return n;
 }
 
-function parseCssColor(raw) {
+function parseCssAlpha(rawAlpha, rawColor) {
+  if (rawAlpha === undefined) return 1;
+  if (rawAlpha.endsWith('%')) {
+    return parseNum(rawAlpha.slice(0, -1), `alpha in "${rawColor}"`, 0, 100) / 100;
+  }
+  return parseNum(rawAlpha, `alpha in "${rawColor}"`, 0, 1);
+}
+
+export function parseCssColor(raw) {
   const text = String(raw ?? '').trim();
   const hexM = HEX_RE.exec(text);
   if (hexM) {
@@ -66,13 +82,12 @@ function parseCssColor(raw) {
       h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1,
     ];
   }
-  const m = RGB_RE.exec(text);
+  const m = RGB_COMMA_RE.exec(text) || RGB_SPACE_RE.exec(text);
   if (m) {
     const ch = [m[1], m[2], m[3]].map((v) =>
       Math.round(parseNum(v, `RGB channel in "${raw}"`, 0, 255))
     );
-    const a = m[4] !== undefined ? parseNum(m[4], `alpha in "${raw}"`, 0, 1) : 1;
-    return [...ch, a];
+    return [...ch, parseCssAlpha(m[4], raw)];
   }
   throw new Error(`Unsupported color format: ${JSON.stringify(raw)}`);
 }
@@ -731,10 +746,17 @@ async function main() {
 }
 
 function realpathSafe(p) {
-  try { return fs.realpathSync(p); } catch { return path.resolve(p); }
+  try { return fs.realpathSync.native(p); } catch { return path.resolve(p); }
 }
 
-if (process.argv[1] && realpathSafe(process.argv[1]) === realpathSafe(fileURLToPath(import.meta.url))) {
+export function isMainModule(entryPath, moduleUrl, platform = process.platform) {
+  if (!entryPath) return false;
+  const a = realpathSafe(entryPath);
+  const b = realpathSafe(fileURLToPath(moduleUrl));
+  return platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b;
+}
+
+if (isMainModule(process.argv[1], import.meta.url)) {
   main().catch((err) => {
     console.error(`Error: ${err.message}`);
     if (err?.cause) console.error(err.cause.stack || err.cause);
