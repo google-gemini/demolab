@@ -57,8 +57,8 @@ Two skills ship scripts that need a runtime beyond the agent CLI:
 
 - `nano-banana-parallax` — Node.js 22+ (`skills/nano-banana-parallax/scripts/package.json`
   pins `"node": ">=22.0.0"`). Before running the pipeline or QA commands, install
-  its dependencies once: `cd {skill_dir}/scripts && npm install && npx playwright install chromium`.
-- `research-visuals` — the bundled `scripts/nb3.py` helper needs Python 3 and a
+  its dependencies once: `cd skills/nano-banana-parallax/scripts && npm install && npx playwright install chromium`.
+- `research-visuals` — the bundled `skills/research-visuals/scripts/nb3.py` helper needs Python 3 and a
   `GEMINI_API_KEY` (without an image tool or API key, the skill renders visuals as code).
 
 `deep-research` and `gemini-frontend-design` are prompt-only and need no extra runtime.
