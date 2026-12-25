@@ -97,7 +97,12 @@ def main() -> None:
     resp_fmt["mime_type"] = "image/png"
 
   gen_cfg: dict = {}
-  thinking = args.thinking or ("high" if args.mode == "restyle" else "medium")
+  thinking = args.thinking or (
+      "high"
+      if args.mode in ("restyle", "transparent")
+      or (args.mode == "generate" and args.size != "1K")
+      else "medium"
+  )
   if args.mode != "upscale":
     gen_cfg["thinking_level"] = thinking
   if args.mode == "svg":
@@ -138,6 +143,7 @@ def main() -> None:
 
   args.out.parent.mkdir(parents=True, exist_ok=True)
   wrote = []
+  suffix_counts: dict[str, int] = {}
   for step in data.get("steps") or []:
     if not isinstance(step, dict) or step.get("type") != "model_output":
       continue
@@ -146,7 +152,11 @@ def main() -> None:
         mime = str(item.get("mime_type") or "image/png")
         raw = base64.b64decode(item["data"])
         if args.mode == "svg":
-          dest = args.out.with_suffix(".svg" if "svg" in mime else ".png")
+          suffix = ".svg" if "svg" in mime else ".png"
+          count = suffix_counts.get(suffix, 0) + 1
+          suffix_counts[suffix] = count
+          base = args.out if count == 1 else args.out.with_stem(f"{args.out.stem}_{count}")
+          dest = base.with_suffix(suffix)
         else:
           dest = args.out if not wrote else args.out.with_stem(f"{args.out.stem}_{len(wrote)+1}")
         dest.write_bytes(raw)
