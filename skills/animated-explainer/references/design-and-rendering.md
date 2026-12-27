@@ -159,6 +159,26 @@ gemini-api image \
 ]
 ```
 
+### Staging Real Video Clips Deterministically (`30 fps` Frame Sequences)
+
+When a user provides a local video or a **direct URL** containing embedded demo
+videos or GIF loops, never drop a live `<video>` tag into parallel headless
+Chrome capture tabs (asynchronous video seeking drifts or freezes across worker
+tabs). Instead, inspect a contact sheet first to pick the highest-action
+`3-6 s` window (trimming out player chrome, dead air, and end-card tails),
+pre-extract numbered frames at the stage `fps`, and step them purely from
+`timeSec`:
+
+```bash
+# Set CLIP (input video), START (seconds), DUR (seconds), and SLUG before running
+mkdir -p "assets/clips/${SLUG}"
+ffmpeg -y -ss "$START" -t "$DUR" -i "$CLIP" \
+  -vf "fps=30,scale=1280:-2:flags=lanczos" -q:v 3 \
+  "assets/clips/${SLUG}/f_%04d.jpg"
+```
+
+Inside `window.renderAt(timeSec)`, compute `idx = Math.min(totalFrames - 1, Math.max(0, Math.floor((timeSec - clipStart) * fps)))` and draw the preloaded frame onto a `<canvas>` (or update an already-decoded `<img>`) framed cleanly inside the video's art direction. Only pull embedded media from URLs the user directly provided — never scrape videos or images from general web research.
+
 ### Accurate map rendering fallback (Natural Earth CC0)
 
 When a topic uses real geography and antique or freehand maps look distorted or

@@ -69,11 +69,13 @@ example, modality prompt patterns, and troubleshooting.
 
 ## Capabilities & Supported Formats
 
--   **Reference-link & brand-style art direction:** Share a blog post, product
-    URL, screenshot, or brand guide and the skill visually captures its
-    rendered artwork first (never text-only scraping), extracts exact palette
-    and lighting DNA, and builds a cohesive style-anchored generated imagery
-    suite around it.
+-   **Reference-link & brand-style art direction:** Share any URL (product
+    page, blog post, project page, docs), screenshot, or brand guide and the
+    skill visually captures its rendered artwork first, extracts exact palette
+    and lighting DNA, and can pull real embedded media or demo clips directly
+    from **that user-provided URL** (playing them deterministically at `30 fps`
+    instead of narrating charts — while keeping general web research 100%
+    original/generated).
 -   **Rich mixed-media visual directions:** Editorial cutout collage,
     illustrated storybook / gouache, editorial motion graphics, technical
     blueprint schematic, 2.5D layered photo / mixed media, risograph /

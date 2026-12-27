@@ -95,12 +95,17 @@ project/
     crisp deterministic diagrams — never fall back to sterile all-vector charts,
     generic SaaS bento cards, or `<= 2` assets stuck in intro/outro corners.
     See [references/design-taste-rubric.md](./references/design-taste-rubric.md).
-3.  **Flexible, Honest Visual Sourcing:** Mix user-supplied files,
-    Gemini-generated art, procedural SVG/Canvas visuals, and external media to
-    fit the prompt (enforce strict verified PD/CC0 sourcing only when
-    requested). Avoid watermarked media, respect licenses, never copy raw
-    copyrighted reference artwork without permission, and never disguise
-    generated art or a proxy photo as a verified historical artifact.
+3.  **Direct User-Provided URLs vs. General Research:** Mix user-supplied files,
+    media embedded directly on a **user-provided URL**, Gemini-generated art,
+    and procedural SVG/Canvas visuals to fit the prompt. When a user directly
+    shares a URL (blog post, product page, docs, or project page), you may pull
+    real embedded assets from **that page** — demo videos, GIFs, UI
+    screenshots, product photos, or figures — and frame them cleanly inside the
+    page's art direction instead of narrating static charts. **Never** pull or
+    scrape images/videos from general web research pages the user did not
+    directly provide (generate original assets instead, or use verified PD/CC0
+    media only when explicitly requested). Avoid watermarked media and never
+    disguise generated art as a verified historical artifact.
 4.  **Seamless Narration:** Synthesize the entire narration (single-speaker or
     multi-speaker) in **one continuous Gemini TTS pass** so timbre, pace, and
     room tone never jump between lines.
@@ -131,10 +136,11 @@ visual capture in Phase 1 before designing any assets.
     Follow the protocol in
     [references/design-taste-rubric.md](./references/design-taste-rubric.md#1-reference-link-and-brand-style-art-direction-protocol):
     visually capture the page first (headless Chromium viewport screenshot
-    and/or hero artwork inspection — never scrape text alone), sample exact
-    hex colors from its hero artwork (not browser chrome), record lighting,
-    material texture, typography mood, and imagery density, and translate that
-    visual DNA into original generated visual metaphors.
+    and/or hero artwork inspection — never scrape text alone), inventory real
+    embedded media on that URL (demo videos, GIFs, product/UI shots you can
+    stage directly instead of charts), sample exact hex colors from its hero
+    artwork (not browser chrome), and record lighting, material texture, and
+    typography mood.
 2.  **`story/research.md` (when grounded in facts or source docs):** Verify
     dates, numbers, names, causal mechanisms, and verbatim quotes from primary
     sources or user-provided docs/repos. Distill dense articles down to **one
@@ -163,9 +169,10 @@ visual capture in Phase 1 before designing any assets.
     -   **Pronunciation notes & `ASSET_WISHLIST`:** Add phonetic hints for
         proper nouns/acronyms. List each asset's `id`, `source_mode` (`user`,
         `generated`, `procedural`, `external`), `stage_role` (`cutout`,
-        `plate`, `clipping`, `diagram`, `ui`), aspect ratio, subject, and
-        anchor keypoints — ensuring `4-7` style-anchored plates/cutouts span
-        opening, middle, and closing beats.
+        `plate`, `clip`, `clipping`, `diagram`, `ui`), aspect ratio, subject,
+        and anchor keypoints — ensuring `4-7` style-anchored plates/cutouts (or
+        real `clip`/media assets pulled from a user-provided URL) span opening,
+        middle, and closing beats.
 5.  **Phase 1 Taste Sign-Off (D1 / D2 / D5):** Before animating scenes, verify
     `design_system.md`, `ASSET_WISHLIST`, and the first generated style-anchor
     hero image side-by-side against the brief (or reference screenshot) for art
@@ -178,8 +185,14 @@ and `scipy` / `opencv-python-headless` as needed) and inspecting any
 user-supplied files, then fulfill `ASSET_WISHLIST`.
 
 1.  **Source by `source_mode`:**
-    -   `user`: Copy or convert provided logos, screenshots, photos, or SVGs
-        without distorting aspect ratios or cropping critical text.
+    -   `user`: Use user-supplied local files (logos, screenshots, photos,
+        clips, SVGs) **or** real embedded media pulled directly from a URL the
+        user gave you (demo videos, GIFs, product/UI captures). Preserve aspect
+        ratios, strip player chrome and end-card tails, and pre-extract moving
+        video clips to deterministic `30 fps` frame sequences (`assets/clips/`)
+        stepped by `timeSec` (see
+        [references/design-and-rendering.md](./references/design-and-rendering.md)).
+        Never pull media from unrequested general-research URLs.
     -   `generated`: Use `gemini-api image` (`gemini-nano-banana-3` default on
         `v0.8.0+`: `--background transparent` for isolated cutouts/props,
         `--background opaque` for full-bleed plates, `-i <ref>` for object

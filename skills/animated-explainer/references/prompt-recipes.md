@@ -187,30 +187,33 @@ of how to distill a Style Anchor**, not a preset menu:
     grind (trapped water, slow flow) vs. coarse grind (open channels, clean
     flow) -> payoff hold (`"Grind coarser, stop earlier"`).
 
-### Example 6 — Reference-Link & Brand-Style Adaptation (Blog / Product URL)
+### Example 6 — Reference-Link & Brand-Style Adaptation (Any User-Provided URL)
 
 **Prompt:**
 
-> Turn this engineering blog post
-> (`https://example.com/blog/how-distributed-locks-work`) into a 60-second
-> animated explainer. Match the dark sculptural art direction and color palette
-> from the post's hero visuals instead of making it look like plain slides.
+> Turn this page (`https://example.com/projects/realtime-audio-engine`) into a
+> 60-second animated explainer. Pull the visual style, colors, and the demo
+> clips embedded on the page so it tells the story visually instead of reading
+> off charts.
 
 **Output breakdown (what the skill does automatically):**
 
 -   **Visual DNA ingestion (Phase 0/1):** Captures rendered screenshots of the
-    linked page in headless Chromium, samples exact hex tokens from the hero
-    artwork (ground, midtone glow, ink, semantic accents — never generic browser
-    chrome), and documents lighting, material texture, and typography mood.
--   **Narrative distillation:** Extracts one crisp central mechanism (`2-3` hero
-    proof points max) rather than dumping every benchmark or code block onto
-    text-wall slides.
--   **Style-anchored asset suite:** Generates 1 opaque hero style-anchor plate
-    matching the article's aesthetic (verified side-by-side against the page
-    screenshot), chains `4-6` supporting plates and transparent RGBA physical
-    metaphor cutouts via `-i "$HERO"`, and passes the Phase 5 7-dimension
-    Design Taste Gate (`>= 4.2/5.0`, zero dimensions `< 4`, zero banned
-    anti-patterns) alongside script-blind accuracy QC.
+    user-provided URL in headless Chromium, samples exact hex tokens from the
+    page's hero artwork (ground, midtone glow, ink, semantic accents — never
+    generic browser chrome), and documents lighting, material texture, and
+    typography mood.
+-   **Direct-URL asset pulling (strictly scoped to user-given URLs):**
+    Inventories embedded demo videos, GIFs, UI screenshots, and product visuals
+    published on **that exact page** (never scraping general web research
+    sites), trims out player chrome and end cards, and pre-extracts moving
+    clips to deterministic `30 fps` frame sequences (`assets/clips/`) so they
+    play smoothly inside sleek viewports styled to the page's palette.
+-   **Narrative-first craft & taste gate:** Tells the overall story rather than
+    narrating benchmark tables, fills remaining beats with style-anchored
+    `gemini-api image` plates (`-i "$HERO"`), and passes the Phase 5
+    7-dimension Design Taste Gate (`>= 4.2/5.0`, zero dimensions `< 4`, zero
+    banned anti-patterns) alongside script-blind accuracy QC.
 
 --------------------------------------------------------------------------------
 

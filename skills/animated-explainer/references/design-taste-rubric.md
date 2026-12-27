@@ -40,14 +40,25 @@ a single frame**:
     -   Chain `4-6` supporting plates and transparent RGBA cutouts via
         `-i "$HERO"` so every beat — opening, middle mechanisms, and closing
         payoff — inhabits the same visual world.
-4.  **Distill and Translate Cleanly:**
-    -   Distill dense articles or launch posts down to **one clear narrative
-        angle** and **`2-3` hero proof points** (never dump 10 metrics onto
-        back-to-back slides).
-    -   Translate the reference's art direction and verified facts into original
-        generated visual metaphors and crisp deterministic SVG/Canvas diagrams.
-        Never hotlink, trace, or copy third-party copyrighted artwork as raw
-        footage without explicit rights.
+4.  **Pull Real Assets from User-Provided URLs (Never from General Research):**
+    -   **Direct user-provided URLs:** When the user explicitly hands you a URL
+        (blog post, product page, project page, docs site, or portfolio),
+        inventory and pull real embedded assets from **that page** — embedded
+        demo videos, `<video>` / GIF loops, product photography, UI
+        screenshots, or key diagrams — so the video shows real live work
+        instead of narrating static benchmark charts. Trim dead air, strip
+        player chrome and end-card tails, and stage video clips as
+        deterministic `30 fps` frame sequences inside sleek art-directed
+        viewports matching the page's visual world.
+    -   **General web research (strict boundary):** Do **not** scrape or pull
+        images, graphics, or video clips from arbitrary web pages discovered
+        during general background research. For general-research topics,
+        translate verified facts into original style-anchored `gemini-api image`
+        assets and deterministic SVG/Canvas diagrams (using verified PD/CC0
+        archival media only when explicitly requested).
+    -   **Narrative distillation:** Distill dense pages down to **one clear
+        narrative angle** (letting pulled demos and visual metaphors carry the
+        story rather than dumping 10 metrics onto back-to-back slides).
 
 --------------------------------------------------------------------------------
 
