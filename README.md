@@ -51,6 +51,11 @@ and building standout apps, web interfaces, and interactive demos.
 You can install individual skills or the full DemoLab plugin across your
 preferred AI coding assistants and package managers:
 
+Prerequisites: `nano-banana-parallax` needs Node.js >= 22 (its scripts also
+need `npm install && npx playwright install chromium` in the skill's
+`scripts/` directory before first use). `research-visuals` needs Python 3 and
+a `GEMINI_API_KEY` if you use its bundled `nb3.py` helper.
+
 ### Using [Vercel skills CLI](https://skills.sh)
 
 ```sh
