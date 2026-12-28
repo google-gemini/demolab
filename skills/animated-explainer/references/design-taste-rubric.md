@@ -95,11 +95,11 @@ Score every dimension honestly on settled full-resolution `.png` keyframes
 | :--- | :--- | :--- |
 | **D1. Art Direction & Visual Identity Fidelity** | Unmistakable, subject-matched (or reference-derived) visual world with cohesive palette, lighting, and material texture from first frame to last. | Generic default dark/light template, ignored reference-link artwork, or clashing aesthetics mid-video. |
 | **D2. Imagery Richness & Mixed-Media Craft** | Key beats anchored in bespoke style-anchored generated plates/cutouts (or real photography/illustration) seamlessly paired with crisp deterministic diagrams. | Flat all-vector slide deck (`> 40%` bare charts/boxes), sterile solid backgrounds, or `<= 2` generated props stuck in corners. |
-| **D3. Composition, Hierarchy & Breathing Room** | One clear focal point per beat, calm negative space, respected safe margins (`110/80` 16:9; `72/130/210/320` 9:16), balanced eye flow. | Crowded dashboard layouts, competing focal points, clipped edges, or elements encroaching on safe margins. |
-| **D4. Typography & Contrast Discipline** | Clean offline font pairing (`1-2` families), clear weight hierarchy, WCAG AA contrast (`>= 4.5:1` labels, `>= 3:1` display), readable sizing (`>= 22 px`, `>= 28 px` on `9:16`), punchy `1-5 word` labels. | Low-contrast text, micro-labels, cluttered multi-clause sentences, inconsistent pill padding, or clipped glyphs. |
+| **D3. Composition, Layout Variety & Safe Margins** | One clear focal point per beat, varied spatial framing across beats, disciplined pill restraint (`<= 2-3`/beat, favoring leader lines or subtle scrims), calm negative space, respected safe margins (`110/80` 16:9; `72L/130R/210T/320B` 9:16 with `x <= 940` cushion for expanding counters). | Repeated left-text/right-card templates (`> 3` beats), pill-badge clutter competing with artwork, crowded dashboards, or elements encroaching on safe margins. |
+| **D4. Typography & Contrast Discipline** | Clean offline font pairing (`1-2` families), clear weight hierarchy, WCAG AA contrast (`>= 4.5:1` labels, `>= 3:1` display — including dark-on-dark accents and bright pastel cores), readable rendered sizing (`>= 22 px`, `>= 28 px` on `9:16`, never shrunk below floor by `scale(...)`), punchy `1-5 word` labels. | Low-contrast muted red/blue text on dark grounds, white text over bright pastel cores, micro-labels shrunk inside scaled groups, multi-clause sentences, or clipped glyphs. |
 | **D5. Style Anchor & Asset Cohesion** | Unified light direction, color grading, rendering medium, and clean RGBA silhouettes across all cutouts/plates; zero halos or baked shadows. | Unanchored style drift across assets, sticker outlines or double shadows, oval/"egg" crops, or mismatched stock line icons. |
 | **D6. Visual Storytelling & Metaphor Clarity** | Visuals physically or spatially explain causal mechanisms so a muted viewer grasps the "why" immediately. | Decorative clip-art, repetitive bar-chart slides, or visuals disconnected from what the narrator is explaining. |
-| **D7. Motion Choreography & Beat Pacing** | Purposeful camera moves, clean transitions with zero text overlap, settled reading holds, and at least one breathing-room beat. | Ghosting cross-fade headline collisions, monotonous Ken Burns pans, frantic cuts, or unreadable brief flashes. |
+| **D7. Motion Choreography & In-Beat Kinetics** | Genuinely kinetic in-beat motion (verified on `t`, `t+0.5s`, `t+1.0s` pairs), clean transitions with zero text ghosting or premature cutout fade (`beatStart + 0.18s`), readable settled holds, and at least one breathing-room beat. | Static illustrated posters with near-zero live motion, ghosting cross-fade headline collisions, monotonous Ken Burns pans, or unreadable brief flashes. |
 
 --------------------------------------------------------------------------------
 
@@ -124,10 +124,21 @@ numeric average:
     `-i <style_anchor>`, causing medium, brushwork, lighting, or palette shifts
     between scenes.
 6.  **Ghosting Cross-Fade Collisions:** Outgoing titles or labels still visible
-    while incoming headlines fade in over the same area.
+    while incoming headlines fade in over the same area, or transparent
+    `clipPath` wipes overlapping an un-faded outgoing scene.
 7.  **Text-Only Reference Ingestion:** Extracting claims from a user-provided
     URL while ignoring its actual rendered artwork, color system, and visual
     tone.
+8.  **Layout Monotony:** Reusing the same spatial layout template (e.g.,
+    left-text / right-card) across `> 3` beats instead of varying framing
+    (panoramic hero, macro cutaway, split comparison, dark-ground contrast,
+    centered payoff).
+9.  **Pill-Badge Clutter:** Crowding a beat with excessive rounded pill chips
+    (`> 3` per beat) that compete with the artwork instead of using
+    subject-native leader lines, hairline rules, or calm negative space.
+10. **Static-Poster Syndrome:** Delivering beats that read as motionless
+    illustrated slides across `t`, `t+0.5s`, and `t+1.0s` motion pairs outside
+    deliberate reading/payoff holds.
 
 --------------------------------------------------------------------------------
 
@@ -142,7 +153,7 @@ numeric average:
     instructions to `visuals` and/or `animator`, re-render affected beats, and
     re-verify settled full-resolution `.png` frames until PASS.
 
-### Two Mandatory Checkpoints
+### Mandatory Checkpoints
 
 1.  **Phase 1 Sign-Off (Pre-Animation):** Before building scenes, check
     `story/design_system.md`, `ASSET_WISHLIST`, and the first generated
@@ -150,7 +161,15 @@ numeric average:
     the captured reference screenshot when a URL or brand guide was provided).
     Confirm at least `4-7` style-anchored assets span opening, middle, and
     closing beats.
-2.  **Phase 5 Design Taste Audit (Post-Render):** Run alongside the fresh
-    script-blind factual QC pass on full-resolution settled `.png` keyframes
-    (via downscaled contact sheet + targeted 1:1 crops). Record all 7 dimension
-    scores, any flagged anti-patterns, and before/after fixes in `qc/report.md`.
+2.  **Phase 4 Pre-Render Stills, Motion & Safe-Box Check:** Before running a
+    full MP4 capture, inspect a **Motion & Transition Contact Sheet** sampling
+    in-beat motion (`t`, `t+0.5s`, `t+1.0s`) and mid-transition frames
+    (`beatStart + 0.18s`), plus a programmatic **safe-margin overlay**
+    (`110/80` on `16:9`; `72L / 130R / 210T / 320B` on `9:16` with `x <= 940`
+    right cushion). Catch static beats, wipe leaks, tile seams, low-contrast
+    micro-text, and margin breaches before burning minutes on full render.
+3.  **Phase 5 Design Taste Audit (Post-Render):** Run alongside the fresh
+    script-blind factual QC pass on settled full-resolution `.png` keyframes
+    **and** the rendered Motion/Transition Sheet + safe-margin overlay (via
+    contact sheets + targeted 1:1 crops). Record all 7 dimension scores, any
+    flagged anti-patterns, and before/after fixes in `qc/report.md`.

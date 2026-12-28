@@ -103,34 +103,46 @@ items in every delegated brief:
     supporting plates & transparent RGBA cutouts via `-i "$HERO"`, zero baked
     rims, shadows, or stray text on isolated props, natural silhouettes (no
     oval crops), orientation lock (no mirrored text/maps), side-by-side
-    raw-vs-final QA preserving thin structures, normalized `landmarks` in
-    `assets/manifest.json`, and HTTP-200-verified `SOURCES.md` when applicable.
+    raw-vs-final QA preserving thin structures, programmatically measured
+    alpha-bound `landmarks` in `assets/manifest.json`, and HTTP-200-verified
+    `SOURCES.md` when applicable.
 -   **`sound`:** `gemini-api whoami` + live model check, never print API keys,
     never open raw `.wav`/`.mp3` inline, single continuous `gemini-api tts`
-    take + pre-render `gemini-api transcribe` pronunciation check,
-    `gemini-api transcribe --format json` word alignment (or piecewise
-    RMS-envelope snapping if falling back to a general multimodal model),
-    `gemini-api music` instrumental + compact-MP3 `gemini-api analyze`
-    vocal-purity audit + `1 s` RMS offset/leveling check, style-matched local
-    `numpy`/`scipy` micro-SFX, and `-16.0 LUFS` / `≤ -1.0 dBTP` master mix
-    with breath gating and clean pause/ending fades.
+    take with explicit crisp WPM in `--style` (avoid `"unhurried"`) +
+    pre-render `gemini-api transcribe` pronunciation check,
+    `gemini-api transcribe --format json` word alignment snapped to real
+    silence gaps (`>= 0.25-0.30 s`) in a `10-20 ms` narration RMS envelope,
+    `gemini-api music` instrumental with positive-only instrument nouns (never
+    list forbidden instruments) + compact-MP3 `gemini-api analyze` vocal-purity
+    audit + `1 s` RMS `--music-offset`/`--resume-offset` outro alignment,
+    style-matched local `numpy`/`scipy` micro-SFX, and `-16.0 LUFS` /
+    `≤ -1.0 dBTP` master mix with breath gating and clean pause/ending fades.
 -   **`animator`:** Local `127.0.0.1` server with traversal guard, bundled
     offline fonts with explicit `document.fonts.load(...)` per weight before
     measuring centered SVG pills, pure deterministic `window.renderAt(timeSec)`
-    (seeded Canvas/WebGL if used), renderer-applied uniform rims/shadows with
-    generous filter padding on wide/flat silhouettes, tangent-locked SVG
-    arrowheads, masked animated dashes, explicit `exitAt` on background
-    watermarks, orientation-paired schematics, readable `1-5 word` labels
-    inside safe margins, non-destructive CLI flags, `~20 s` per-frame
-    screenshot watchdog + atomic temp-file rename, and explicit `bt709`/`tv`
-    `ffmpeg` muxing (`setparams`, `h264_metadata`, `+write_colr`).
+    (seeded Canvas/WebGL if used), varied layouts (`<= 3` beats same template)
+    and pill restraint (`<= 2-3`/beat), overscaled seam-free backdrops,
+    renderer-applied uniform rims/shadows with generous filter padding,
+    Chromium SVG pitfall hygiene (no `objectBoundingBox` blur on zero-height
+    lines, `objectBoundingBox` feather masks on centered `<image>`, no
+    `feDropShadow` on scrim `<g>`, `exitFade` on text only under opaque wipes),
+    tangent-locked SVG arrowheads, masked animated dashes, orientation-paired
+    schematics, readable `1-5 word` labels inside safe margins (never shrunk
+    below `22 px` / `28 px` via `scale(...)`; `x <= 940` cushion on `9:16`),
+    pre-render Motion/Transition Sheet (`t`, `t+0.5s`, `t+1.0s`, `beatStart +
+    0.18s`) + safe-box overlay check, non-destructive CLI flags, `~20 s`
+    watchdog + atomic temp-file rename, and explicit `bt709`/`tv` `ffmpeg`
+    muxing (`setparams`, `h264_metadata`, `+write_colr`).
 -   **`qc`:** Never read `script.md` or `research.md` before running
     `gemini-api files upload --wait` + `gemini-api analyze`; never open raw
-    MP4/MOV/WAV/MP3 files inline; review downscaled `.png` contact sheets plus
-    targeted 1:1 crops at settled timestamps (filtering mid-count-up and
-    middle-dot false positives); score all 7 Design Taste dimensions in
+    MP4/MOV/WAV/MP3 files inline; inspect settled `.png` contact sheets,
+    targeted 1:1 crops, a rendered **Motion & Transition Sheet** (`t`,
+    `t+0.5s`, `t+1.0s`, `beatStart + 0.18s`), and programmatic safe-margin
+    overlay (filtering mid-ramp, middle-dot, and caliper-rule false positives);
+    score all 7 Design Taste dimensions in
     [design-taste-rubric.md](./design-taste-rubric.md) (`PASS`: average
-    `>= 4.2/5.0`, zero dimensions `< 4`, zero Banned Anti-Patterns); run
+    `>= 4.2/5.0`, zero dimensions `< 4`, zero Banned Anti-Patterns including
+    layout monotony, pill clutter, and static-poster syndrome); run
     `ffprobe -count_frames`, `ffmpeg ebur128`, and live HTTP `200` checks on
     `SOURCES.md` (if present).
 -   **Explicit "done when" trigger:** Name the exact output files and who to

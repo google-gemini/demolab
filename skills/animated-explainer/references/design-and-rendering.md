@@ -30,20 +30,30 @@ with neon glow unless the brief calls for it.
     product site, screenshot, or brand guide, capture/inspect its actual
     rendered artwork first and sample hex tokens directly from its hero imagery
     rather than inventing a generic light-mode slide template from text alone.
--   **Palette discipline:** Define `ground`, `surface`, `primary ink`,
-    `secondary ink`, and `1-3` semantic accents (e.g. highlight, mechanism,
-    warning). Keep readable text at WCAG AA contrast or better (`>= 4.5:1`
-    for body/labels, `>= 3:1` for large display type).
--   **Typography:** Use `1-2` primary font families bundled offline with
-    `@fontsource/*` (or local `.woff2`/`.ttf` files) so headless Chrome never
-    stalls on external CDNs. Add a 3rd monospace font only for genuine code,
-    timestamps, coordinates, or archival/technical metadata; otherwise use
-    `font-variant-numeric: tabular-nums`.
--   **Motion continuity:** Balance brisk transitions (eased whip-pans,
-    punch-ins, match cuts, or masked wipes) with **clean reading holds** so
-    viewers can digest every label and diagram. Never cross-fade overlapping
-    headlines (give outgoing text an explicit exit finishing before incoming
-    titles enter), and avoid drifting/wobbling small body text.
+-   **Layout variety & pill-badge restraint:** Vary spatial framing across
+    beats (panoramic hero, macro cutaway, split comparison, dark-ground
+    contrast, centered payoff) — never reuse the same left-text/right-card
+    template across `> 3` beats. Keep rounded pill badges to `<= 2-3` per beat,
+    preferring subject-native leader lines, hairline dividers, or calm negative
+    space when artwork should breathe.
+-   **Palette & contrast discipline:** Define `ground`, `surface`, `primary
+    ink`, `secondary ink`, and `1-3` semantic accents (e.g. highlight,
+    mechanism, warning). Keep every label at WCAG AA contrast (`>= 4.5:1` for
+    labels, `>= 3:1` for large display) — specifically watch dark-on-dark
+    muted red/blue labels and white labels placed over bright pastel artwork.
+-   **Typography & scale-floor protection:** Use `1-2` primary font families
+    bundled offline with `@fontsource/*` (or local `.woff2`/`.ttf` files) so
+    headless Chrome never stalls on external CDNs. Add a 3rd monospace font
+    only for genuine code, timestamps, coordinates, or archival/technical
+    metadata; otherwise use `font-variant-numeric: tabular-nums`. Never nest
+    labels inside `transform: scale(...)` shrink animations that silently push
+    rendered text below the `22 px` (`28 px` on `9:16`) floor.
+-   **Motion continuity:** Balance brisk, genuinely kinetic in-beat motion and
+    clean transitions (eased whip-pans, punch-ins, match cuts, or opaque masked
+    wipes) with **clean reading holds** so viewers can digest every label and
+    diagram. Never cross-fade overlapping headlines (give outgoing text an
+    explicit exit finishing before incoming titles enter), and avoid
+    drifting/wobbling small body text.
 
 ## 2. Reference Style: Editorial Cutout Collage
 
@@ -98,9 +108,11 @@ overlays):
 | :--- | :--- | :--- | :--- | :--- |
 | `16:9` HD *(default)* | `1920x1080` | `110 px` / `110 px` | `80 px` / `80 px` | `22 px` |
 | `16:9` 4K | `3840x2160` | `220 px` / `220 px` | `160 px` / `160 px` | `44 px` |
-| `9:16` Vertical | `1080x1920` | `72 px` / `130 px` | `210 px` / `320 px` | `28 px` |
+| `9:16` Vertical | `1080x1920` | `72 px` / `130 px` *(target `x <= 940` cushion)* | `210 px` / `320 px` | `28 px` |
 | `1:1` Square | `1080x1080` | `72 px` / `72 px` | `72 px` / `72 px` | `22 px` |
 | `4:5` Portrait | `1080x1350` | `72 px` / `72 px` | `90 px` / `110 px` | `24 px` |
+
+*(On `9:16` vertical, leave a `~10 px` cushion inside the `130 px` right margin — `x <= 940` — so expanding 3-digit counters like `100%` never spill past `x = 950` into social platform buttons. Verify every beat against a programmatic safe-margin overlay before full render.)*
 
 ## 4. Generating, Segmenting, and Mapping Visual Assets
 
@@ -138,7 +150,12 @@ gemini-api image \
     Verify flags anytime with `gemini-api image --help` or `--dry-run`, and see
     `https://aistudio.google.com/docs/image-generation.md`.
 
-### `assets/manifest.json` minimal schema
+### `assets/manifest.json` minimal schema & programmatic landmarks
+
+Measure exact cutout/plate anchor keypoints programmatically from raw alpha
+bounds or landmark pixels in Python (`pillow`/`numpy`) and write them to
+`assets/manifest.json` before authoring SVG diagrams, so cables, arrows, and
+pointers lock pixel-exact on the first pass instead of eyeballing coordinates:
 
 ```json
 [
@@ -229,7 +246,42 @@ const endAngleDeg = (Math.atan2(toY - ctrlY, toX - ctrlX) * 180) / Math.PI;
     `1 / 120`) from `0` to `timeSec` (or reuse cached snapshots) so any worker
     tab can render any frame index identically out of order.
 
+### Chromium SVG & Wipe-Transition Pitfalls
+
+-   **Zero-height SVG glow collapse:** Applying an `objectBoundingBox`
+    `feGaussianBlur` filter to a strictly horizontal or vertical `<line>` /
+    `<path>` collapses its filter bbox to `0` and makes the line vanish in
+    Chromium. Use `filterUnits="userSpaceOnUse"` or layered dual strokes
+    instead.
+-   **Centered `<image>` feather masks:** `<mask maskUnits="userSpaceOnUse">`
+    clips centered `<image x="-w/2" y="-h/2">` elements to one quadrant; use
+    `maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox"` on
+    image feather masks.
+-   **Scrim vignette drop-shadow rim:** Never apply `feDropShadow` onto a `<g>`
+    that also contains a radial-gradient scrim `<ellipse>` (Chromium draws a
+    hard dark oval rim around the scrim); apply text shadows strictly to the
+    `<text>` subgroup.
+-   **Wipe-transition discipline:** Give `clipPath`-wiped incoming groups an
+    opaque backdrop (or fade outgoing to `0` first) so incoming art never
+    ghosts over outgoing beats. Conversely, apply `exitFade` strictly to
+    outgoing **text/headers**, keeping physical cutouts at `opacity=1` until an
+    opaque wipe cleanly covers them so artwork never vanishes ahead of
+    connected SVG lines.
+-   **Zero tile seams & live `<feColorMatrix>` physics:** Use one overscaled
+    drifting backdrop sheet (e.g., `2240x1260` on `1080p`) rather than tiled
+    paper/grain textures to eliminate vertical seams. For live optical or color
+    physics on painted RGBA cutouts (such as depth-based color shift), animate
+    an SVG `<feColorMatrix>` filter directly on the cutout.
+
 ## 6. Deterministic Parallel Chrome Capture and `ffmpeg` Mastering
+
+-   **Pre-render motion/transition & safe-box gate (`--stills`):** Before
+    running a full MP4 render, export a **Motion & Transition Contact Sheet**
+    sampling in-beat motion (`t`, `t+0.5s`, `t+1.0s` per beat) and
+    mid-transition frames (`beatStart + 0.18s`), plus a programmatic
+    safe-margin overlay (`110/80` on `16:9`; `72L/130R/210T/320B` on `9:16`).
+    Catch static beats, wipe leaks, tile seams, low-contrast labels, and margin
+    breaches early so you avoid full-video re-renders.
 
 -   **Local static server (`server.mjs`):** Bind strictly to `127.0.0.1` on an
     ephemeral port (`0`). Resolve requested paths against the workspace root

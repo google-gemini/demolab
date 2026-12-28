@@ -259,9 +259,10 @@ optional momentary cues like `<short pause>`), and place sustained delivery
 direction exclusively in `--style` (which sets `speech_metadata.style`):
 
 -   **Editorial explainer:** `"Warm, curious, conversational science-magazine
-    narrator; crisp articulation, natural rhythm around 160 words per minute,
-    subtle smile on surprising reveals, unhurried pause before the final
-    takeaway."`
+    narrator; crisp articulation, steady natural rhythm around 160 words per
+    minute, subtle smile on surprising reveals, crisp pause before the final
+    takeaway."` *(Avoid vague slow adjectives like `"unhurried"` — they can
+    drag delivery to ~115 WPM.)*
 -   **Illustrated storybook:** `"Gentle, expressive, wonder-filled storyteller;
     clear diction, warm cadence around 145 words per minute, light enthusiasm on
     visual transformations, calm cozy landing on the closing sentence."`
@@ -271,7 +272,9 @@ direction exclusively in `--style` (which sets `speech_metadata.style`):
 
 ### Lyria 4 — Instrumental Underscore
 
-Always forbid vocals explicitly and ask for midrange clarity and a clean ending:
+Always forbid vocals explicitly, describe desired instruments strictly in
+positive terms (never name forbidden instruments like `"no guitar"` — Lyria may
+generate them), and ask for midrange clarity and a clean ending:
 
 > `Purely instrumental [target duration, e.g. 60-second] [genre & mood, e.g.
 > playful acoustic chamber-folk / minimal pulsing marimba and warm synth]
@@ -290,12 +293,14 @@ Always forbid vocals explicitly and ask for midrange clarity and a clean ending:
 | :--- | :--- |
 | Middle beats feel like a flat PowerPoint or SaaS bento slide deck | Audit against [design-taste-rubric.md](./design-taste-rubric.md): generate `4-7` style-anchored plates and transparent RGBA cutouts chained via `-i "$HERO"` across opening, middle, and closing beats, and remove generic card boxes or orphan line icons. |
 | Video from a blog/product URL looks nothing like the source page's aesthetic | Visually capture the page first in headless Chromium, sample hexes directly from its hero artwork (not browser chrome), and verify the generated style-anchor plate side-by-side before building scenes. |
-| Outgoing headline ghosts behind the incoming beat's title during a transition | Give every headline and oversized background watermark an explicit `exitAt` / `exitDur` that reaches `opacity: 0` cleanly before the incoming title starts fading in. |
+| Outgoing headline ghosts behind the incoming beat's title, or a cutout vanishes ahead of a wipe | Give outgoing **text/headers** an explicit `exitAt` / `exitDur` finishing before incoming titles enter, keep physical cutouts at `opacity=1` until an opaque wipe covers them, and give `clipPath`-wiped incoming groups an opaque backdrop. |
+| Strictly horizontal/vertical glowing SVG line vanishes, centered `<image>` feather mask clips to one quadrant, or a scrim gets a hard dark oval rim | Use `filterUnits="userSpaceOnUse"` (or dual strokes) on zero-height `<line>`/`<path>` glows; set `maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox"` on centered `<image>` feather masks; apply `feDropShadow` strictly to `<text>`, never a `<g>` wrapping a radial-gradient scrim. |
+| Vertical paper-texture seam appears during pans, or labels shrink below the `22 px` (`28 px` on `9:16`) floor | Use one overscaled drifting backdrop sheet (e.g. `2240x1260` on `1080p`) instead of tiled textures, keep labels outside `transform: scale(...)` shrink animations, and check a pre-render safe-margin overlay (`x <= 940` right cushion on `9:16`). |
 | Cutout cast shadows clip sharply on wide or flat shapes (knives, rulers, branches) | Expand the SVG `<filter>` bounds well past `±15%` (e.g. `y="-85%" height="280%"` for wide shapes, `x="-40%" width="180%"` for tall thin shapes) or switch to pixel-padded `filterUnits="userSpaceOnUse"`. |
 | Dynamic SVG label pills have uneven left/right padding or clipped glyphs | Explicitly `await document.fonts.load(...)` for every active family and weight before running `getBBox()`, and align text with `text-anchor="middle"` inside the computed pill center. |
 | `ffprobe` shows `unknown` for `color_primaries` or `color_transfer` | Keep all three in the `ffmpeg` command: `setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709` in `-vf`, `-bsf:v h264_metadata=video_full_range_flag=0:colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1`, and `-movflags +faststart+write_colr`. |
-| TTS mispronounces a term or speaks stage directions aloud | Remove all non-spoken directions from `story/narration.txt` (move tone to `--style`), run the pre-render `gemini-api transcribe --format text --no-speakers --no-timestamps` check before rendering, and respell tricky proper nouns phonetically if needed. |
-| On-screen cues drift out of sync with speech on `50 s+` cuts | Use `gemini-api transcribe -i audio/narration.wav --format json --no-speakers` (`gemini-transcribe-1` default). If falling back to a general multimodal model, detect speech islands from a `10-20 ms` RMS energy envelope and snap phrase boundaries piecewise. |
-| Lyria track has subtle humming/vocals or cuts off abruptly at the end | Include `"strictly no vocals, no singing, no humming, no chanting"` in `audio/music_prompt.txt`, audit a compact MP3 with `gemini-api analyze`, and inspect the `1 s` RMS profile to align the track's resolving chord into the closing hold (or refine stems via `--previous-interaction-id`). |
+| TTS speaks stage directions aloud, mispronounces a term, or drags far over target duration | Remove all non-spoken directions from `story/narration.txt`, specify explicit crisp WPM in `--style` (avoid `"unhurried"`), and run the pre-render `gemini-api transcribe --format text --no-speakers --no-timestamps` check before rendering. |
+| On-screen cues or pause drops drift out of sync with speech on `50 s+` cuts | Run `gemini-api transcribe -i audio/narration.wav --format json --no-speakers` and snap major beat transitions and pause drops to real silence gaps (`>= 0.25-0.30 s`) in a `10-20 ms` narration RMS envelope (`audio/narration_envelope.json`). |
+| Lyria generates unwanted instruments, subtle vocals, or cuts off abruptly at the end | Describe desired instruments strictly in positive terms (never name forbidden instruments like `"no acoustic guitar"`), keep `"strictly no vocals, no singing, no humming, no chanting"`, audit a compact MP3 with `gemini-api analyze`, and use `1 s` RMS inspection (`--music-offset` / `--resume-offset`) to land the resolving chord on the closing hold. |
 | Headless Chrome hangs mid-render on a capture tab | Set a bounded Puppeteer `protocolTimeout` (`45_000 ms`), wrap `Page.captureScreenshot` in a `~20 s` per-frame timeout watchdog that closes and reopens the stalled tab, re-wait for `window.__SCENE_READY__`, retries the frame, and atomically renames the temp MP4 only on `ffmpeg` exit `0`. |
-| Blind QC flags a half-finished number or a phantom hyphen that is not in the video | Remember multimodal video sampling runs around `~1 fps` and can catch animated count-ups mid-ease or normalize middle dots (`·`) and spaced compounds into hyphens. Extract full-resolution `.png` keyframes at settled timestamps and verify visually before editing the stage. |
+| Blind QC flags a half-finished number or a phantom hyphen that is not in the video | Keep headline stat reveals crisp instead of slow multi-second count-ups (so `~1 fps` sampling sees settled figures), and verify apparent hyphens against middle dots (`·`) or architectural caliper rules on extracted full-resolution `.png` frames before editing. |

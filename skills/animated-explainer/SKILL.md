@@ -10,7 +10,7 @@ license: Apache-2.0
 metadata:
   author: Google Gemini
   origin: gemini-original
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Animated Explainer
@@ -41,22 +41,17 @@ file is missing, or when a genuinely high-impact constraint is contradictory.
 
 ## Execution Mode and Workspace Layout
 
-Organize work into five roles with disjoint folders and isolated Python virtual
-environments (`assets/.venv` and `audio/.venv`) so installs never collide. See
+Organize work into five roles with disjoint folders and isolated Python venvs
+(`assets/.venv`, `audio/.venv`). See
 [references/roles-and-workflow.md](./references/roles-and-workflow.md) for the
-ownership matrix, handoff order, and starter brief checklists.
+ownership matrix, handoff order, and starter briefs.
 
--   **Multi-agent team or swarm (if available):** Act as coordinator. Spawn
-    `writer`, `visuals`, `sound`, and `animator` in parallel against the
-    disjoint folders below, then spawn `qc` **fresh** only after the first MP4
-    renders.
--   **Parallel subagents (if available):** Launch the same four independent
-    tracks concurrently, relay completed outputs between phases, and invoke a
-    fresh subagent for `qc`.
--   **Single-agent fallback (or quick `15-30 s` cuts):** Run Phases 0 through 5
-    sequentially in the same folder layout. Keep the Phase 5 Gemini video QC
-    call strictly isolated by uploading only the MP4 with zero script or
-    research text attached.
+-   **Multi-agent swarm / parallel subagents (if available):** Run `writer`,
+    `visuals`, `sound`, and `animator` concurrently against the disjoint
+    folders below, then spawn `qc` **fresh** only after the first MP4 renders.
+-   **Single-agent fallback (or quick `15-30 s` cuts):** Run Phases 0–5
+    sequentially in the same layout; keep Phase 5 blind by uploading only the
+    MP4 with zero script or research context attached.
 
 Create the project in its own dedicated directory (keeping `.env*`, `.venv/`,
 and `node_modules/` out of version control):
@@ -95,17 +90,13 @@ project/
     crisp deterministic diagrams — never fall back to sterile all-vector charts,
     generic SaaS bento cards, or `<= 2` assets stuck in intro/outro corners.
     See [references/design-taste-rubric.md](./references/design-taste-rubric.md).
-3.  **Direct User-Provided URLs vs. General Research:** Mix user-supplied files,
-    media embedded directly on a **user-provided URL**, Gemini-generated art,
-    and procedural SVG/Canvas visuals to fit the prompt. When a user directly
-    shares a URL (blog post, product page, docs, or project page), you may pull
-    real embedded assets from **that page** — demo videos, GIFs, UI
-    screenshots, product photos, or figures — and frame them cleanly inside the
-    page's art direction instead of narrating static charts. **Never** pull or
-    scrape images/videos from general web research pages the user did not
-    directly provide (generate original assets instead, or use verified PD/CC0
-    media only when explicitly requested). Avoid watermarked media and never
-    disguise generated art as a verified historical artifact.
+3.  **Direct User-Provided URLs vs. General Research:** Mix user-supplied
+    files, real embedded media from a **user-provided URL** (demo videos, GIFs,
+    UI shots, product photos, framed cleanly in the page's art direction),
+    Gemini-generated art, and procedural SVG/Canvas visuals. **Never** scrape
+    media from unrequested general-research pages (generate original assets
+    instead, or use verified PD/CC0 media only when explicitly requested).
+    Avoid watermarks and never pass generated art off as historical proof.
 4.  **Seamless Narration:** Synthesize the entire narration (single-speaker or
     multi-speaker) in **one continuous Gemini TTS pass** so timbre, pace, and
     room tone never jump between lines.
@@ -185,24 +176,20 @@ and `scipy` / `opencv-python-headless` as needed) and inspecting any
 user-supplied files, then fulfill `ASSET_WISHLIST`.
 
 1.  **Source by `source_mode`:**
-    -   `user`: Use user-supplied local files (logos, screenshots, photos,
-        clips, SVGs) **or** real embedded media pulled directly from a URL the
-        user gave you (demo videos, GIFs, product/UI captures). Preserve aspect
-        ratios, strip player chrome and end-card tails, and pre-extract moving
-        video clips to deterministic `30 fps` frame sequences (`assets/clips/`)
-        stepped by `timeSec` (see
+    -   `user`: Use local files (logos, screenshots, photos, clips, SVGs)
+        **or** real embedded media pulled directly from a user-provided URL.
+        Strip player chrome and end-card tails, preserve aspect ratios, and
+        pre-extract video clips to deterministic `30 fps` frame sequences
+        (`assets/clips/`) stepped by `timeSec` (see
         [references/design-and-rendering.md](./references/design-and-rendering.md)).
-        Never pull media from unrequested general-research URLs.
-    -   `generated`: Use `gemini-api image` (`gemini-nano-banana-3` default on
-        `v0.8.0+`: `--background transparent` for isolated cutouts/props,
-        `--background opaque` for full-bleed plates, `-i <ref>` for object
-        segmentation, or omit `--background` with `--output-mime-type image/png
-        --thinking-level high` for parallax layer decomposition). Generate one
-        opaque **style anchor** hero plate first, inspect it, and chain `4-6`
-        supporting plates and transparent RGBA cutouts via `-i "$HERO"` so
-        palette, lighting, and material texture stay locked. Request **zero
-        baked outlines, zero drop shadows, and zero unintended text** on props
-        (see [references/prompt-recipes.md](./references/prompt-recipes.md)).
+        Never scrape unrequested general-research URLs.
+    -   `generated`: Use `gemini-api image` (`gemini-nano-banana-3`,
+        `--background transparent` for cutouts, `--background opaque` for
+        plates, `-i <ref>` for segmentation, or omit `--background` with
+        `--output-mime-type image/png --thinking-level high` for layer splits).
+        Generate one opaque **style anchor** first, inspect it, and chain `4-6`
+        plates/cutouts via `-i "$HERO"` with **zero baked outlines, shadows, or
+        text** (see [references/prompt-recipes.md](./references/prompt-recipes.md)).
     -   `procedural`: Hand off crisp SVG diagrams, charts, and Canvas/WebGL
         simulations to `animator` (nested inside the generated material world;
         see [references/design-and-rendering.md](./references/design-and-rendering.md)
@@ -226,8 +213,9 @@ user-supplied files, then fulfill `ASSET_WISHLIST`.
         survived intact with no stray halos.
 3.  **Write `assets/manifest.json`** recording `id`, `path`, `source_mode`,
     `stage_role`, `width`, `height`, `aspect_ratio`, `content_bbox`,
-    `has_alpha`, `facing`, `mirrored`, and normalized `(x, y)` `landmarks`.
-    Write `SOURCES.md` whenever external media or citations are used.
+    `has_alpha`, `facing`, `mirrored`, and programmatically measured alpha-bound
+    `(x, y)` `landmarks`. Write `SOURCES.md` when external media/citations are
+    used.
 
 ## Phase 3 - Narration, Music, and Sound Design (`sound` -> `audio/`)
 
@@ -238,23 +226,26 @@ parallel with Phase 1 by checking `gemini-api models list`, setting up
 
 1.  **Narration (`audio/narration.wav`):** Synthesize the full script in one
     `gemini-api tts -f story/narration.txt` call (`gemini-3.8-flash-tts`
-    default; tone/pace in `--style "..."`, momentary cues like `<short pause>`
-    inline, or `--multi-speaker` for dialogue). Resample `24 kHz` mono WAV to
-    `48 kHz` mono 24-bit PCM, gently gate loud inhales in long pauses
-    (`< -60 dBFS`), and run a pre-render `gemini-api transcribe --format text
-    --no-speakers --no-timestamps` check to catch garbled words or echoed style
-    text early. Skip if voiceover-free.
-2.  **Word-level alignment (`audio/word_timings.json`):** Align every spoken
-    word with `gemini-api transcribe -i audio/narration.wav --format json
-    --no-speakers --out audio/word_timings.json` (`gemini-transcribe-1`
-    default; upload via `gemini-api files upload --wait` first if `> 14 MB`).
-    Verify timestamps on beat transitions, reveals, and pause windows.
+    default; explicit crisp WPM in `--style "..."` — avoid vague slow words
+    like `"unhurried"`, momentary cues like `<short pause>` inline, or
+    `--multi-speaker` for dialogue). Resample `24 kHz` mono WAV to `48 kHz`
+    mono 24-bit PCM, gently gate loud inhales (`< -60 dBFS`), and run a
+    pre-render `gemini-api transcribe --format text --no-speakers
+    --no-timestamps` pronunciation check. Skip if voiceover-free.
+2.  **Word-level alignment (`audio/word_timings.json`):** Align spoken words
+    with `gemini-api transcribe -i audio/narration.wav --format json
+    --no-speakers --out audio/word_timings.json` (`gemini-transcribe-1`; upload
+    first if `> 14 MB`). Snap major beat cuts and pause drops to real silence
+    gaps (`>= 0.25-0.30 s`) in a `10-20 ms` narration RMS envelope.
 3.  **Instrumental underscore (`audio/music.wav`):** Generate mood/tempo-matched
     instrumental music with `gemini-api music` (`lyria-4` default; `-m
-    lyria-3.5` or `-m lyria-3-clip-preview` for image-seeded or short `30 s`
-    cuts; skip if omitted). Resample to `48 kHz` stereo, encode a compact
+    lyria-3.5` or `-m lyria-3-clip-preview` for image-seeded/short cuts; skip
+    if omitted). Describe desired instruments positively only (never list
+    forbidden instruments by name), resample to `48 kHz` stereo, encode an
     `80-96 kbps` MP3, and **audit with `gemini-api analyze -m gemini-helium
-    -i`** to verify zero accidental vocals, humming, or dead air.
+    -i`** for zero vocals. Use `1 s` RMS inspection (`--music-offset` /
+    `--resume-offset`) to skip quiet intros and land the resolving chord on the
+    closing hold.
 4.  **Style-matched micro-SFX (`audio/sfx/*.wav`):** Synthesize restrained
     `48 kHz` stereo foley locally in Python (`numpy`/`scipy`) matched to the
     visual direction (paper/tape for collage, soft clicks/whooshes for
@@ -294,14 +285,20 @@ target resolution and `fps`.
     -   **Zero-overlap watermarks & headlines:** Give every oversized backdrop
         numeral/word and scene headline an explicit `exitAt` / `exitDur`
         finishing cleanly before the next beat enters view.
-    -   **Orientation-paired diagrams & readable typography:** When an asset's
-        `facing` flips, retarget paired schematics and pointer arrows to the
-        updated `manifest.json` keypoints. Place bold `1-5 word` labels in calm
-        negative space inside safe margins (`>= 22 px` on `1080p`, `>= 28 px`
-        on `9:16`, zero dashes). Derive optional captions from
-        `word_timings.json`.
-    -   **Non-destructive CLI overrides:** Expose `--out`, `--audio`,
-        `--stills`, `--export-cues`, and per-slot overrides in `capture.mjs`.
+    -   **Layout variety, wipe discipline & readable typography:** Vary framing
+        across beats (`<= 3` beats reusing one layout) and keep rounded pill
+        badges restrained (`<= 2-3`/beat). Keep physical cutouts at `opacity=1`
+        under opaque wipes (apply `exitFade` to text/headers only), watch
+        Chromium SVG filter traps (see `design-and-rendering.md`), and place
+        high-contrast `1-5 word` labels inside safe margins (`>= 22 px` on
+        `1080p`; `>= 28 px` and `x <= 940` cushion on `9:16`; never shrunk
+        below floor via `scale(...)`; zero dashes). Derive optional captions
+        from `word_timings.json`.
+    -   **Pre-render motion/safe-box gate & CLI overrides:** Before full render,
+        inspect a **Motion & Transition Sheet** (`t`, `t+0.5s`, `t+1.0s` per
+        beat + `beatStart + 0.18s` transitions) with a programmatic safe-margin
+        overlay. Expose `--out`, `--audio`, `--stills`, `--export-cues`, and
+        per-slot overrides in `capture.mjs`.
 4.  **Capture and mux:** Export `render/sfx_cues.json` for `sound` to build
     `audio/master_mix.wav`, then render exact frames `i / fps` via parallel
     headless Chrome pages (`puppeteer-core`) with a `~20 s` per-frame
@@ -317,11 +314,13 @@ target resolution and `fps`.
     `gemini-api analyze -m gemini-helium -i "$FILE_URI" "$(cat qc/blind_qc_prompt.txt)" > qc/blind_gemini_output.md`
     (template in [references/audio-and-qc.md](./references/audio-and-qc.md)).
     Never attach `script.md`, `research.md`, or `SOURCES.md`.
-2.  **Pixel Verification & Design Taste Gate:** Extract full-resolution `.png`
-    keyframes at settled timestamps with `ffmpeg`, review via downscaled
-    contact sheets plus targeted 1:1 crops to filter `~1 fps` false positives
-    (mid-count-up numbers, normalized middle dots), AND score all 7 dimensions
-    in [references/design-taste-rubric.md](./references/design-taste-rubric.md)
+2.  **Pixel Verification, Kinetics & Design Taste Gate:** Extract full-res
+    `.png` keyframes at settled timestamps **plus** a **Motion & Transition
+    Sheet** (`t`, `t+0.5s`, `t+1.0s` per beat + `beatStart + 0.18s` mid-wipes)
+    and safe-margin overlay; inspect contact sheets + 1:1 crops to filter
+    `~1 fps` false positives (mid-ramp counters, middle dots, caliper lines)
+    AND score all 7 dimensions in
+    [references/design-taste-rubric.md](./references/design-taste-rubric.md)
     (`D1`–`D7`, `1–5` scale):
     -   **PASS:** Average **`>= 4.2 / 5.0`**, **0 dimensions `< 4`**, and
         **0 Banned Anti-Patterns**.
@@ -344,14 +343,16 @@ target resolution and `fps`.
     style-anchored generated plates/cutouts paired with diagrams.
 -   **Text-only URL scraping:** Pulling facts from a user's reference link
     without visually capturing and matching its rendered artwork and palette.
--   **Ken Burns slideshows or ghosting cross-fades:** Slowly zooming static
-    stills, or letting outgoing headlines overlap incoming titles.
+-   **Static-poster beats, layout monotony, or pill clutter:** Shipping near-
+    motionless slides, repeating one template across `> 3` beats, crowding
+    beats with `> 3` pill chips, or letting outgoing titles ghost over wipes.
 -   **One-size-fits-all beige collage or unanchored style drift:** Forcing a
     default theme onto mismatched topics, generating assets without
     `-i <style_anchor>`, or baking outlines/shadows into raw PNGs.
--   **Unverified proof, spliced TTS, or unchecked Lyria vocals:** Disguising
-    generated art as archival proof, calling TTS line-by-line, leaving stage
-    directions in `narration.txt`, or shipping un-audited music.
+-   **Unverified proof, spliced TTS, or sloppy Lyria prompts:** Disguising
+    generated art as archival proof, calling TTS line-by-line, using `"unhurried"`
+    in `--style`, naming forbidden instruments in Lyria prompts, or skipping
+    the vocal audit.
 -   **Wall-clock drift or raw binary inline reads:** Using `requestAnimationFrame`
     or unseeded `Math.random()`, opening raw `.wav`/`.mp3`/`.mp4` inline, or
     exporting `.jpg` directly with default `mjpeg` on TV-range `yuv420p`.

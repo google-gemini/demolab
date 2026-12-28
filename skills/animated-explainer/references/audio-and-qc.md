@@ -48,7 +48,10 @@ larger or reused files (such as rendered MP4s) once with
 sustained emotion or pace in `--style`, choose the speaker persona with `-v`
 (or browse prebuilt voices with `gemini-api voices list --type '["prebuilt"]'`),
 and keep only momentary vocal events inline in angle brackets (`<short pause>`,
-`<long pause>`, `<laugh>`, `<sigh>`, `<breath>`).
+`<long pause>`, `<laugh>`, `<sigh>`, `<breath>`). Avoid vague slow adjectives
+like `"unhurried"` or `"leisurely"` in `--style`, which can drag delivery down
+to `~115 WPM` and blow past target duration — specify an explicit crisp target
+WPM instead (e.g., `"crisp ~160 WPM editorial cadence"`).
 
 ### Single-speaker (pass the entire script file in one call)
 
@@ -107,11 +110,12 @@ gemini-api transcribe \
 
 Spot-check trigger words, numbers, and inter-beat pauses against the waveform
 (optionally cross-checking with a local aligner such as `faster-whisper` only
-if a tricky passage needs verification). If `gemini-transcribe-1` is
-unavailable and you fall back to a general multimodal model for word timings,
-raw timestamps can drift cumulatively over `~50 s+` clips; detect actual speech
-islands from a `10-20 ms` short-time RMS energy envelope in Python and snap
-phrase/word boundaries piecewise inside each island before locking animations.
+if a tricky passage needs verification). Always compute a `10-20 ms` short-time
+RMS speech envelope (`audio/narration_envelope.json`) in Python and snap major
+beat transitions and pause-drop cues to real silence gaps (`>= 0.25-0.30 s`) —
+this prevents cumulative timestamp drift over `50 s+` tracks (especially if
+falling back to a general multimodal model) and locks silent drops with
+frame-exact precision.
 
 ## 5. Lyria Instrumental Underscore (`gemini-api music`) and Vocal Purity Audit
 
@@ -123,8 +127,12 @@ phrase/word boundaries piecewise inside each island before locking animations.
 
 Always specify `"purely instrumental, no vocals, no singing, no humming, no
 chanting"` in `audio/music_prompt.txt` and guide the target duration (e.g.,
-`"60-second instrumental"`). Request uncompressed `48 kHz` stereo 16-bit PCM
-WAV via `--body` (or resample default MP3 output via `ffmpeg -af
+`"60-second instrumental"`). **Never name forbidden instruments** (e.g., `"no
+acoustic guitar, no handclaps"`), as negative instrument nouns can cause Lyria
+to generate those exact instruments — describe desired instrumentation strictly
+in positive terms, reserving negation for vocals/singing/humming/chanting.
+Request uncompressed `48 kHz` stereo 16-bit PCM WAV via `--body` (or resample
+default MP3 output via `ffmpeg -af
 "aresample=48000:resampler=soxr:precision=28" -ac 2 -c:a pcm_s24le`):
 
 ```bash
@@ -150,9 +158,10 @@ gemini-api analyze -m gemini-helium -i audio/music_audit.mp3 \
 ```
 
 Inspect the track's `1 s` RMS energy profile in Python before mixing so you can
-choose a start offset that lands its natural resolving chord in the closing
-hold (and apply smooth macro-section trims if a later chorus jumps several dB
-above the opening).
+set a clean `--music-offset` (skipping slow quiet intros) and `--resume-offset`
+after any dramatic pause drop so the track's natural resolving chord lands
+directly on the closing hold (and apply smooth macro-section trims if a later
+chorus jumps several dB above the opening).
 
 ## 6. Style-Matched Micro-SFX and Master Mix
 
@@ -240,28 +249,34 @@ needed, and delete the uploaded file afterward with `gemini-api files delete
     concrete fixes.
 
 **Mandatory post-audit step:** Cross-check every reported visual defect against
-extracted full-resolution `.png` frames at settled timestamps before routing
-fixes. Do not open raw `.mp4`, `.mov`, `.wav`, or `.mp3` files inline in agent
-context; combine `.png` keyframes into downscaled contact sheets (e.g., `2x3`
-or `2x4` JPEG/PNG) plus targeted 1:1 crops for flagged regions to stay well
-under cumulative request media budgets. Watch for two common `~1 fps`
-multimodal false positives: sampling animated counters mid-count-up (verify on
-the settled frame right after the ease finishes) and normalizing middle dots
-(`·`) or spaced compound words into hyphens.
+extracted full-resolution `.png` frames at settled timestamps **plus** a
+rendered **Motion & Transition Contact Sheet** (`t`, `t+0.5s`, `t+1.0s` per
+beat and mid-transition frames at `beatStart + 0.18s`) and programmatic
+safe-margin overlay before routing fixes. Do not open raw `.mp4`, `.mov`,
+`.wav`, or `.mp3` files inline in agent context; combine `.png` keyframes into
+downscaled contact sheets plus targeted 1:1 crops for flagged regions to stay
+well under cumulative request media budgets. Watch for common `~1 fps`
+multimodal false positives: sampling slow animated counters mid-ramp (keep
+headline stat reveals crisp and fast so settled values appear promptly) and
+misreading middle dots (`·`), architectural caliper rules, or spaced compounds
+as hyphens.
 
 ## 8. Design Taste Evaluation Gate (Phase 5)
 
 Alongside script-blind factual QC, score settled full-resolution `.png`
-keyframes across all 7 dimensions in
+keyframes, the **Motion & Transition Contact Sheet**, and the **safe-margin
+overlay** across all 7 dimensions in
 [design-taste-rubric.md](./design-taste-rubric.md) (`D1` Art Direction Fidelity,
-`D2` Imagery Richness & Mixed-Media Craft, `D3` Composition & Breathing Room,
-`D4` Typography & Contrast, `D5` Style Anchor & Asset Cohesion, `D6` Visual
-Storytelling Clarity, `D7` Motion Choreography & Pacing) on a `1–5` scale:
+`D2` Imagery Richness & Mixed-Media Craft, `D3` Composition, Layout Variety &
+Safe Margins, `D4` Typography & Contrast, `D5` Style Anchor & Asset Cohesion,
+`D6` Visual Storytelling Clarity, `D7` Motion Choreography & In-Beat Kinetics)
+on a `1–5` scale:
 
 -   **PASS:** Average **`>= 4.2 / 5.0`**, **0 dimensions `< 4`**, and **0
     Banned Anti-Patterns** (all-vector slide-deck monotony, generic SaaS bento
     cards, orphan stock icons, benchmark-dump text walls, unanchored style
-    drift, ghosting cross-fade collisions, or text-only reference ingestion).
+    drift, ghosting cross-fade collisions, text-only reference ingestion,
+    layout monotony, pill-badge clutter, or static-poster syndrome).
 -   **REVISE (Block):** Average `< 4.2`, any single dimension `<= 3`, or any
     Banned Anti-Pattern -> route concrete timestamped fixes to `visuals` /
     `animator`, re-render affected beats, and log all scores plus before/after
