@@ -15,6 +15,7 @@ and building standout apps, web interfaces, and interactive demos.
 
 | Skill | Description |
 | :--- | :--- |
+| [`animated-explainer`](skills/animated-explainer) | Build art-directed animated explainer videos for any topic, reference URL, visual style, duration, and aspect ratio using style-anchored Nano Banana 3 imagery, a deterministic HTML/SVG/Canvas stage, Gemini TTS narration, word-level alignment, Lyria instrumental music, procedural micro-SFX, a 7-dimension design-taste gate, and script-blind multimodal video QC. |
 | [`deep-research`](skills/deep-research) | Conduct deep, multi-agent research on complex topics by spawning parallel subagents that independently search, verify primary sources, and synthesize cited reports. |
 | [`gemini-frontend-design`](skills/gemini-frontend-design) | Design and build polished websites and web apps tailored to the brief. Covers opening screen format, layout, color, typography, custom imagery, copy, and motion when creating or redesigning web interfaces. |
 | [`nano-banana-parallax`](skills/nano-banana-parallax) | Build scroll-driven 4K multi-plane 2.5D parallax storytelling websites using Gemini Nano Banana 3's native transparency, a Node.js + sharp RGBA pipeline, and Playwright pixel-contrast QA. |
@@ -22,6 +23,16 @@ and building standout apps, web interfaces, and interactive demos.
 
 ### Performance
 
+- **`animated-explainer`**: Uses the
+  [`gemini-api` CLI](https://aistudio.google.com/docs/cli) (no Gemini SDK
+  boilerplate) alongside style-anchored Nano Banana 3 plates and transparent
+  cutouts, visual reference-link/brand art-direction ingestion, a deterministic
+  headless-Chromium HTML/SVG/Canvas stage, single-take Gemini TTS narration,
+  word-level alignment, vocal-audited Lyria instrumental underscore, procedural
+  micro-SFX, a 7-dimension design-taste gate, and a fresh script-blind
+  multimodal video QC pass. Performs best on conceptual, science, craft,
+  history, and story-driven topics — and adapts blog posts or brand URLs cleanly
+  when distilled into one sharp narrative angle.
 - **`deep-research`**: Orchestrates parallel subagents to investigate complex
   topics, verify primary sources, and synthesize cited reports. Tested across
   hundreds of blind evaluations with Gemini 4 models, judges preferred the
@@ -55,6 +66,7 @@ preferred AI coding assistants and package managers:
 
 ```sh
 # Install a specific skill (recommended)
+npx skills add google-gemini/demolab --skill animated-explainer
 npx skills add google-gemini/demolab --skill deep-research
 npx skills add google-gemini/demolab --skill gemini-frontend-design
 npx skills add google-gemini/demolab --skill nano-banana-parallax
@@ -68,6 +80,7 @@ npx skills add google-gemini/demolab --list
 
 ```sh
 # Install a specific skill (recommended)
+npx ctx7 skills install /google-gemini/demolab animated-explainer
 npx ctx7 skills install /google-gemini/demolab deep-research
 npx ctx7 skills install /google-gemini/demolab gemini-frontend-design
 npx ctx7 skills install /google-gemini/demolab nano-banana-parallax
