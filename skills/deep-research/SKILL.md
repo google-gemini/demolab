@@ -1,5 +1,5 @@
 ---
-name: deep-research
+name: gemini-research
 description: Conduct deep, multi-agent research on complex topics by spawning parallel subagents that independently search, analyze, and synthesize information. Use for broad surveys, multi-angle investigations, or exhaustive comparisons. Do not use for simple factual lookups.
 license: Apache-2.0
 metadata:
@@ -8,7 +8,7 @@ metadata:
   version: "1.0.0"
 ---
 
-# Deep Research
+# Gemini Research
 
 Act as a lead researcher orchestrating parallel subagents to investigate a complex topic, then synthesize a grounded report.
 
