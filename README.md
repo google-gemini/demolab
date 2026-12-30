@@ -15,14 +15,14 @@ and building standout apps, web interfaces, and interactive demos.
 
 | Skill | Description |
 | :--- | :--- |
-| [`deep-research`](skills/deep-research) | Conduct deep, multi-agent research on complex topics by spawning parallel subagents that independently search, verify primary sources, and synthesize cited reports. |
+| [`gemini-research`](skills/gemini-research) | Conduct deep, multi-agent research on complex topics by spawning parallel subagents that independently search, verify primary sources, and synthesize cited reports. |
 | [`gemini-frontend-design`](skills/gemini-frontend-design) | Design and build polished websites and web apps tailored to the brief. Covers opening screen format, layout, color, typography, custom imagery, copy, and motion when creating or redesigning web interfaces. |
 | [`nano-banana-parallax`](skills/nano-banana-parallax) | Build scroll-driven 4K multi-plane 2.5D parallax storytelling websites using Gemini Nano Banana 3's native transparency, a Node.js + sharp RGBA pipeline, and Playwright pixel-contrast QA. |
-| [`research-visuals`](skills/research-visuals) | Companion to `deep-research` that turns verified evidence into subtractive charts, diagrams, hardware cutaways, editorial or science illustrations, and maps using HTML/SVG and Gemini Nano Banana 3, keeping tables native. |
+| [`research-visuals`](skills/research-visuals) | Companion to `gemini-research` that turns verified evidence into subtractive charts, diagrams, hardware cutaways, editorial or science illustrations, and maps using HTML/SVG and Gemini Nano Banana 3, keeping tables native. |
 
 ### Performance
 
-- **`deep-research`**: Orchestrates parallel subagents to investigate complex
+- **`gemini-research`**: Orchestrates parallel subagents to investigate complex
   topics, verify primary sources, and synthesize cited reports. Tested across
   hundreds of blind evaluations with Gemini 4 models, judges preferred the
   output generated with this skill more than 90% of the time.
@@ -36,11 +36,11 @@ and building standout apps, web interfaces, and interactive demos.
   consistency, unobstructed subjects, WCAG contrast, and automated Playwright
   QA. Focuses on photography-driven storytelling sites by default; if needed,
   ask your agent to build out extra pages like checkout flows.
-- **`research-visuals`**: Companion skill to `deep-research` pairing standalone
+- **`research-visuals`**: Companion skill to `gemini-research` pairing standalone
   HTML/SVG renders with Gemini Nano Banana 3 (including native transparent
   cutouts for labeled hardware and anatomy diagrams). In a 40-topic blind
-  multimodal AI-judge evaluation with Gemini 4 models, pairing `deep-research`
-  with `research-visuals` beat `deep-research` alone with rendered Mermaid
+  multimodal AI-judge evaluation with Gemini 4 models, pairing `gemini-research`
+  with `research-visuals` beat `gemini-research` alone with rendered Mermaid
   diagrams in 78 of 80 directed comparisons (38-0-2 in swapped pairs, 97.5% win
   rate) and beat our earlier 57-line version 54-17-7 (24-6-9 in swapped pairs)
   across 39 matched topics while keeping DeepSearchQA subset accuracy at 5/5
@@ -55,7 +55,7 @@ preferred AI coding assistants and package managers:
 
 ```sh
 # Install a specific skill (recommended)
-npx skills add google-gemini/demolab --skill deep-research
+npx skills add google-gemini/demolab --skill gemini-research
 npx skills add google-gemini/demolab --skill gemini-frontend-design
 npx skills add google-gemini/demolab --skill nano-banana-parallax
 npx skills add google-gemini/demolab --skill research-visuals
@@ -68,7 +68,7 @@ npx skills add google-gemini/demolab --list
 
 ```sh
 # Install a specific skill (recommended)
-npx ctx7 skills install /google-gemini/demolab deep-research
+npx ctx7 skills install /google-gemini/demolab gemini-research
 npx ctx7 skills install /google-gemini/demolab gemini-frontend-design
 npx ctx7 skills install /google-gemini/demolab nano-banana-parallax
 npx ctx7 skills install /google-gemini/demolab research-visuals
