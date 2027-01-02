@@ -400,7 +400,7 @@ function percentileSorted(arr, q) {
   return lo === hi ? arr[lo] : arr[lo] + (idx - lo) * (arr[hi] - arr[lo]);
 }
 
-function resolveBoxPixels(region, imgW, imgH) {
+function resolveBoxPixels(region, imgW, imgH, label = 'text') {
   const norm = (vals) => Math.max(...vals.map(Math.abs)) <= 1.05;
   let x0, y0, x1, y1;
   if ('x0' in region && 'y0' in region && 'x1' in region && 'y1' in region) {
@@ -411,6 +411,9 @@ function resolveBoxPixels(region, imgW, imgH) {
     if (norm([x, y, w, h])) { x *= imgW; w *= imgW; y *= imgH; h *= imgH; }
     x0 = x; y0 = y; x1 = x + w; y1 = y + h;
   }
+  if (imgW < 2 || imgH < 2) throw new Error(`${label}: image is ${imgW}x${imgH}, too small to audit contrast (need at least 2x2).`);
+  if (x1 <= x0 || y1 <= y0) throw new Error(`${label}: box ${x0},${y0}..${x1},${y1} has no area.`);
+  if (x1 <= 0 || y1 <= 0 || x0 >= imgW || y0 >= imgH) throw new Error(`${label}: box ${x0},${y0}..${x1},${y1} is outside the ${imgW}x${imgH} image.`);
   const ix0 = Math.max(0, Math.min(imgW - 2, Math.round(x0)));
   const iy0 = Math.max(0, Math.min(imgH - 2, Math.round(y0)));
   return [
@@ -532,7 +535,7 @@ export async function checkPixelContrast(
         : isLarge ? 3.0 : 4.5);
     const reqWorst = reqRatio * worstFactor;
 
-    const [x0, y0, x1, y1] = resolveBoxPixels(region, imgW, imgH);
+    const [x0, y0, x1, y1] = resolveBoxPixels(region, imgW, imgH, label);
     const fgLuma = rgbLuma(fr, fg, fb);
     const main = patchBgStats(data, imgW, x0, y0, x1, y1, fgRgb, fgAlpha, fgLuma);
     const medRatio = percentileSorted(main.ratios, 50);
