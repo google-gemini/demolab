@@ -2,18 +2,23 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import test from 'node:test';
+import test, { after } from 'node:test';
 import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { checkPixelContrast } from '../layer_pipeline.mjs';
 
 const run = promisify(execFile);
 
+let cached;
+let dir;
+after(async () => { if (dir) await rm(dir, { recursive: true, force: true }); });
 async function images() {
-  const dir = await mkdtemp(join(tmpdir(), 'contrast-box-'));
+  if (cached) return cached;
+  dir = await mkdtemp(join(tmpdir(), 'contrast-box-'));
   const tiny = join(dir, 'white-1x1.png');
   await sharp({ create: { width: 1, height: 1, channels: 3, background: '#ffffff' } }).png().toFile(tiny);
   const buf = Buffer.alloc(100 * 100 * 3);
@@ -23,7 +28,8 @@ async function images() {
   }
   const split = join(dir, 'split.png');
   await sharp(buf, { raw: { width: 100, height: 100, channels: 3 } }).png().toFile(split);
-  return { tiny, split };
+  cached = { tiny, split };
+  return cached;
 }
 
 test('rejects images smaller than 2x2', async () => {
@@ -53,5 +59,5 @@ test('valid, normalized and partially overlapping boxes still audit', async () =
 test('CLI exits non-zero for an invalid box', async () => {
   const { split } = await images();
   await assert.rejects(run('node', ['layer_pipeline.mjs', 'check-contrast', '--image', split,
-    '--region', 'inv|#000000|80,10,20,90'], { cwd: new URL('..', import.meta.url).pathname }));
+    '--region', 'inv|#000000|80,10,20,90'], { cwd: fileURLToPath(new URL('..', import.meta.url)) }));
 });
